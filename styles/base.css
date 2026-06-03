@@ -13,15 +13,12 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9000;
 .screen{display:none;height:100vh;flex-direction:column;overflow:hidden;}
 .screen.active{display:flex;}
 
-/* ══ CAMPAIGN ARTWORK — embedded once, used by all 8 cards ══ */
-:root{--ca:url("../assets/img/campaign-base.jpg");}
+/* ══ CAMPAIGN ARTWORK — per-campaign image set via inline style on .camp-bg ══ */
 .camp-bg{
   position:absolute;inset:0;
-  /* Dark fill for any letterbox margins (image is ~2:3, card is 140:217 ≈ 0.645 — very close) */
   background-color:#0a0806;
-  background-image:var(--ca);
   background-position:center center;
-  background-size:84%;
+  background-size:cover;
   background-repeat:no-repeat;
   clip-path:url(#shieldClip);
   transition:filter .4s ease;}

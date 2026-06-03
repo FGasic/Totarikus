@@ -35,8 +35,6 @@
   gap:10px;opacity:.48;animation:fadeUp 1.7s ease .45s both;}
 .h-foot span{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.5em;
   color:var(--ghost);text-transform:uppercase;}
-/* Scale image to 72% — candle smaller, medallion gains visual prominence */
-.shield .camp-bg{background-size:72%;}
 
 /* ==================== OPENING ==================== */
 /* Transparent overlay — session board visible underneath throughout */
