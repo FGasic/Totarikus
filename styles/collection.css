@@ -2,8 +2,8 @@
 /* ==================== HOME ==================== */
 #home{
   align-items:center;justify-content:center;
-  padding:clamp(10px,2vh,28px) clamp(16px,2.5vw,40px);
-  gap:clamp(8px,1.4vh,18px);
+  padding:clamp(8px,1.5vh,20px) clamp(14px,2.2vw,36px);
+  gap:clamp(6px,1.1vh,14px);
   background:
     radial-gradient(ellipse 75% 50% at 50% 20%,rgba(190,130,45,.12) 0,transparent 60%),
     radial-gradient(ellipse at top left,rgba(90,50,20,.2) 0,transparent 36%),
@@ -11,18 +11,18 @@
     var(--black);}
 .h-head{flex-shrink:0;text-align:center;animation:fadeDown 1.2s ease both;}
 .h-brand{font-family:'Cinzel Decorative',serif;
-  font-size:clamp(18px,2.8vw,40px);font-weight:400;
+  font-size:clamp(16px,2.4vw,36px);font-weight:400;
   letter-spacing:.4em;color:var(--cream);text-transform:uppercase;
   margin-left:.4em;line-height:1;}
 .h-rule{display:flex;align-items:center;justify-content:center;
-  gap:12px;margin-top:clamp(8px,1.2vh,14px);}
+  gap:12px;margin-top:clamp(6px,1.0vh,12px);}
 .h-rl{width:50px;height:.5px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);}
 .h-grid{
   flex:1 1 0;min-height:0;
   display:grid;grid-template-columns:repeat(4,1fr);
   grid-template-rows:repeat(2,1fr);
-  gap:clamp(6px,1.1vh,14px);
-  width:min(100%,860px);
+  gap:clamp(5px,0.9vh,11px);
+  width:min(100%,790px);
   animation:fadeUp 1.4s ease .2s both;}
 .shield{position:relative;overflow:hidden;cursor:default;
   aspect-ratio:140/217;

@@ -9,7 +9,7 @@
 function makeShieldSVG(num, open, done) {
   const ro = ['I','II','III','IV','V','VI','VII','VIII'][num - 1];
   const fz = ro.length > 3 ? 18 : ro.length > 2 ? 22 : 26;
-  const rfz  = ro.length >= 4 ? 10 : ro.length >= 3 ? 13 : ro.length >= 2 ? 15 : 18;
+  const rfz  = ro.length >= 4 ? 10 : ro.length >= 3 ? 13 : ro.length >= 2 ? 15 : 20;
   const yNum = 57 + Math.round(rfz * 0.35);
   const G  = open ? '#c8a040' : '#2e2010';
   const G2 = open ? '#9a7828' : '#201808';
@@ -136,20 +136,20 @@ function makeShieldSVG(num, open, done) {
        Photo flame in SVG coords: tip≈y29, center≈y38, wick/base≈y47.
        Elements stack upward from the wick. Glow radiates from wick downward+outward.
        Camillo Visini feTurbulence provides organic lateral sway. -->
-  <!-- Ambient wick glow — centered at wick (cy=44), spreads upward and outward -->
-  <ellipse class="c-glow" cx="55" cy="44" rx="20" ry="16"
+  <!-- Ambient wick glow — centered at measured wick (cx=54, cy=47) -->
+  <ellipse class="c-glow" cx="54" cy="47" rx="20" ry="16"
            fill="url(#fH${num})" style="mix-blend-mode:screen;"
            filter="url(#fD${num})"/>
-  <!-- Outer flame body — base at wick, rises to mid-flame -->
-  <ellipse class="c-f1" cx="55" cy="38" rx="6.5" ry="9"
+  <!-- Outer flame body — bottom anchored at wick (cy+ry=47) -->
+  <ellipse class="c-f1" cx="54" cy="38" rx="6.5" ry="9"
            fill="rgba(255,168,38,.38)" style="mix-blend-mode:screen;"
            filter="url(#fD${num})"/>
   <!-- Bright inner core — upper flame -->
-  <ellipse class="c-f2" cx="55" cy="34" rx="4" ry="6.5"
+  <ellipse class="c-f2" cx="54" cy="34" rx="4" ry="6.5"
            fill="rgba(255,222,95,.28)" style="mix-blend-mode:screen;"
            filter="url(#fD${num})"/>
-  <!-- Hot tip / haze — nascent smoke rising above the wick -->
-  <ellipse class="c-f3" cx="55" cy="29.5" rx="2" ry="3.5"
+  <!-- Hot tip / haze — rising above visible flame -->
+  <ellipse class="c-f3" cx="54" cy="29.5" rx="2" ry="3.5"
            fill="rgba(255,252,195,.22)" style="mix-blend-mode:screen;"
            filter="url(#fD${num})"/>
   ` : ''}
@@ -160,11 +160,21 @@ function makeShieldSVG(num, open, done) {
           opacity="${open?.68:.44}"/>
   <circle cx="70" cy="57" r="12.5" fill="none"
           stroke="${open?'rgba(200,160,60,.35)':'rgba(90,55,15,.26)'}" stroke-width=".38"/>
+  <!-- Shadow layer: offset dark copy for engraved depth -->
+  <text x="70.6" y="${yNum + 0.8}" text-anchor="middle"
+        font-family="Cinzel Decorative,Cinzel,Georgia,serif"
+        font-weight="700" font-size="${rfz}"
+        fill="${open?'rgba(20,8,2,.68)':'rgba(10,5,1,.45)'}"
+        letter-spacing="${rfz >= 15 ? '2' : rfz >= 13 ? '.6' : '.3'}">${ro}</text>
+  <!-- Main numeral: warm gold with engraved stroke, bold Cinzel Decorative -->
   <text x="70" y="${yNum}" text-anchor="middle"
         font-family="Cinzel Decorative,Cinzel,Georgia,serif"
-        font-size="${rfz}" fill="${open?'#d4a84b':'#9a7020'}"
-        opacity="${open?.90:.60}"
-        letter-spacing="${ro.length > 2 ? '.5' : '1'}">${ro}</text>
+        font-weight="700" font-size="${rfz}"
+        fill="${open?'#eac870':'#8a6018'}"
+        stroke="${open?'rgba(48,18,3,.46)':'rgba(16,7,1,.34)'}"
+        stroke-width=".5" paint-order="stroke"
+        opacity="${open?.96:.65}"
+        letter-spacing="${rfz >= 15 ? '2' : rfz >= 13 ? '.6' : '.3'}">${ro}</text>
   ${seal}
 </svg>`;
 
