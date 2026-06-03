@@ -1,14 +1,16 @@
-[Event "Lichess.org"]
-[Site "Lichess.org"]
-[Date "2026.05.06"]
-[Round "5"]
-[White "Averin, Nikolay"]
-[Black "Jacobson, Brandon"]
-[Result "0-1"]
-[WhiteElo "2416"]
-[BlackElo "2594"]
-[ECO "B40"]
+[Event "?"]
+[Site "?"]
+[Date "2026.06.03"]
+[Round "?"]
+[White "Posición de Calculo"]
+[Black "?"]
+[Result "*"]
+[Annotator "Emperator,Adriano"]
 [SetUp "1"]
-[FEN "r1bqkb1r/pp1n1p1p/4p1p1/3pP3/3N1P2/2PB1Q2/P1PB2PP/R4RK1 b kq - 0 13"]
+[FEN "5QB1/3R4/8/5r2/3K2kB/p7/8/8 b - - 0 3"]
+[PlyCount "18"]
+[EventDate "2023.01.12"]
 
-13... Nc5 14. Qg3 Ne4 0-1
+{[%evp 0,18,547,547,547,697,707,710,710,732,743,29953,29954,29955,29964,29971,
+29972,29981,29982,29985,29986] [#]} 3... Rxf8 4. Rd8 a2 5. Bxa2 Rf4+ 6. Ke3 Ra4
+7. Bb3 Rb4 8. Rd4+ Rxd4 9. Be7 Rf4 10. Be6+ Kg3 11. Bd6 Kg2 12. Bxf4 *

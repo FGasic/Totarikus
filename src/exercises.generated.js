@@ -6,71 +6,51 @@ window.GENERATED_EXERCISES = [
   {
     "id": "campaign-1-001",
     "campaign": 1,
-    "rawPGN": "[Event \"Lichess.org\"]\n[Site \"Lichess.org\"]\n[Date \"2026.05.06\"]\n[Round \"5\"]\n[White \"Averin, Nikolay\"]\n[Black \"Jacobson, Brandon\"]\n[Result \"0-1\"]\n[WhiteElo \"2416\"]\n[BlackElo \"2594\"]\n[ECO \"B40\"]\n[SetUp \"1\"]\n[FEN \"r1bqkb1r/pp1n1p1p/4p1p1/3pP3/3N1P2/2PB1Q2/P1PB2PP/R4RK1 b kq - 0 13\"]\n\n13... Nc5 14. Qg3 Ne4 0-1\n",
+    "rawPGN": "[Event \"?\"]\n[Site \"?\"]\n[Date \"2026.06.03\"]\n[Round \"?\"]\n[White \"Posición de Calculo\"]\n[Black \"?\"]\n[Result \"*\"]\n[Annotator \"Emperator,Adriano\"]\n[SetUp \"1\"]\n[FEN \"5QB1/3R4/8/5r2/3K2kB/p7/8/8 b - - 0 3\"]\n[PlyCount \"18\"]\n[EventDate \"2023.01.12\"]\n\n{[%evp 0,18,547,547,547,697,707,710,710,732,743,29953,29954,29955,29964,29971,\n29972,29981,29982,29985,29986] [#]} 3... Rxf8 4. Rd8 a2 5. Bxa2 Rf4+ 6. Ke3 Ra4\n7. Bb3 Rb4 8. Rd4+ Rxd4 9. Be7 Rf4 10. Be6+ Kg3 11. Bd6 Kg2 12. Bxf4 *\n",
     "metadata": {
-      "event": "Lichess.org",
-      "round": "5",
-      "white": "Averin, Nikolay",
-      "black": "Jacobson, Brandon",
-      "result": "0-1",
-      "date": "2026.05.06",
-      "whiteElo": 2416,
-      "blackElo": 2594,
-      "eco": "B40"
+      "event": "?",
+      "round": "?",
+      "white": "Posición de Calculo",
+      "black": "?",
+      "result": "*",
+      "date": "2026.06.03",
+      "whiteElo": null,
+      "blackElo": null,
+      "eco": null
     },
-    "concept": "La jugada profiláctica",
-    "lesson": "Prevenir antes de atacar.",
-    "medal": "prophylaxis",
-    "initialFen": "r1bqkb1r/pp1n1p1p/4p1p1/3pP3/3N1P2/2PB1Q2/P1PB2PP/R4RK1 b kq - 0 13",
+    "concept": "Posición de Cálculo",
+    "lesson": "La jugada exacta en una posición táctica compleja.",
+    "medal": "calculation",
+    "initialFen": "5QB1/3R4/8/5r2/3K2kB/p7/8/8 b - - 0 3",
     "opponentMove": {
-      "from": "d7",
-      "to": "c5",
-      "san": "13...Cc5"
+      "from": "f5",
+      "to": "f8",
+      "san": "3...Txf8"
     },
-    "criticalFen": "r1bqkb1r/pp3p1p/4p1p1/2npP3/3N1P2/2PB1Q2/P1PB2PP/R4RK1 w kq - 1 14",
+    "criticalFen": "5rB1/3R4/8/8/3K2kB/p7/8/8 w - - 0 4",
     "sideToMove": "w",
     "presentationSeconds": 5,
     "solutionMove": {
-      "from": "f3",
-      "to": "g3",
-      "san": "Dg3"
+      "from": "d7",
+      "to": "d8",
+      "san": "Td8"
     },
-    "fenAfterMain": "r1bqkb1r/pp3p1p/4p1p1/2npP3/3N1P2/2PB2Q1/P1PB2PP/R4RK1 b kq - 2 14",
+    "fenAfterMain": "3R1rB1/8/8/8/3K2kB/p7/8/8 b - - 1 4",
     "mainLine": [
       {
-        "from": "f3",
-        "to": "g3",
-        "san": "Dg3",
+        "from": "d7",
+        "to": "d8",
+        "san": "Td8",
         "isUser": true,
-        "label": "14.Dg3"
-      },
-      {
-        "from": "c5",
-        "to": "e4",
-        "san": "Ce4",
-        "isUser": false,
-        "label": "14...Ce4"
+        "label": "4.Td8"
       }
     ],
     "variations": [],
     "comments": {},
-    "explanationShort": "<strong>14.Dg3</strong> es la clave. La dama se retira profilácticamente, controlando f4 y vigilando Ce4. Si las negras juegan <strong>14...Ce4</strong> de todas formas, Axe4 recupera con ventaja. La jugada del torneo, <strong>14.a4</strong>, cedió la iniciativa de inmediato.",
-    "lessonFull": "En la Siciliana, la profilaxis no es pasividad: es inteligencia aplicada antes de que el rival ejecute su plan. La dama en f3 quedaba expuesta al salto Ce4. <strong>Dg3 cierra esa amenaza</strong> y mantiene la presión sobre el flanco de rey sin conceder contraejuego. El jugador que identifica el plan rival y lo neutraliza —sin urgencia, sin ceder la iniciativa— demuestra comprensión profunda.",
-    "errors": "<strong>14.a4</strong> fue la jugada del torneo. Parece activa en el flanco de dama, pero ignora Ce4 y permite que las negras organicen contraataque inmediato.<br><br><strong>14.Cd6+</strong> parece agresivo, pero tras ...Rf8 el caballo queda expuesto sin compensación.",
-    "plausibleErrors": [
-      {
-        "from": "a2",
-        "to": "a4",
-        "label": "14.a4",
-        "why": "Ignora ...Ce4. La ventaja se evapora."
-      },
-      {
-        "from": "b5",
-        "to": "d6",
-        "label": "14.Cd6+",
-        "why": "Tras ...Rf8 el caballo queda expuesto sin compensación."
-      }
-    ],
+    "explanationShort": "<strong>4.Td8</strong> es la respuesta precisa. La torre blanca ocupa la octava fila, bloqueando la torre negra en f8 y manteniendo la ventaja material.",
+    "lessonFull": "Tras <strong>3...Txf8</strong> las negras capturan la dama, pero las blancas responden con exactitud: <strong>4.Td8</strong>, bloqueando la torre. La secuencia continúa: 4...a2 5.Axa2 Tf4+ 6.Re3 Ta4 7.Ab3 Tb4 8.Td4+ Txd4 9.Ae7 Tf4 10.Ae6+ Rg3 11.Ad6 Rg2 12.Axf4 y las blancas conservan la ventaja decisiva.",
+    "errors": "",
+    "plausibleErrors": [],
     "userMove": null,
     "thinkingTimeSeconds": null
   }

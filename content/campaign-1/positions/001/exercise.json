@@ -1,58 +1,41 @@
 {
   "id": "campaign-1-001",
   "campaign": 1,
-  "title": "La jugada profiláctica",
-  "subtitle": "Prevenir antes de atacar",
+  "title": "Posición de Cálculo",
+  "subtitle": "Las blancas encuentran la jugada exacta",
 
   "sourceType": "pgn",
   "sourceFile": "source.pgn",
 
   "critical": {
-    "moveNumber": 14,
+    "moveNumber": 4,
     "sideToMove": "white",
     "moment": "before"
   },
 
-  "opponentMoveDisplay": "13...Cc5",
+  "opponentMoveDisplay": "3...Txf8",
 
   "solution": {
-    "san": "Qg3",
+    "san": "Rd8",
     "mainLine": [
-      { "san": "Qg3", "isUser": true,  "label": "14.Dg3"   },
-      { "san": "Ne4", "isUser": false, "label": "14...Ce4" }
+      { "san": "Rd8", "isUser": true, "label": "4.Td8" }
     ],
-    "idea": "La dama se retira profilácticamente, controlando f4 y vigilando Ce4."
+    "idea": "La torre ocupa d8, bloqueando la torre negra y manteniendo la presión."
   },
 
-  "alternatives": [
-    {
-      "san":     "a4",
-      "label":   "14.a4",
-      "verdict": "incorrect",
-      "why":     "Ignora ...Ce4. La ventaja se evapora."
-    },
-    {
-      "san":          "Nd6+",
-      "label":        "14.Cd6+",
-      "verdict":      "illustrative",
-      "why":          "Tras ...Rf8 el caballo queda expuesto sin compensación.",
-      "illustrative": true,
-      "fromOverride": "b5",
-      "toOverride":   "d6"
-    }
-  ],
+  "alternatives": [],
 
-  "concepts": ["profilaxis", "restricción", "iniciativa"],
+  "concepts": ["cálculo", "actividad", "precisión"],
 
-  "concept":  "La jugada profiláctica",
-  "lesson":   "Prevenir antes de atacar.",
-  "medal":    "prophylaxis",
+  "concept":  "Posición de Cálculo",
+  "lesson":   "La jugada exacta en una posición táctica compleja.",
+  "medal":    "calculation",
 
   "presentationSeconds": 5,
 
-  "explanationShort": "<strong>14.Dg3</strong> es la clave. La dama se retira profilácticamente, controlando f4 y vigilando Ce4. Si las negras juegan <strong>14...Ce4</strong> de todas formas, Axe4 recupera con ventaja. La jugada del torneo, <strong>14.a4</strong>, cedió la iniciativa de inmediato.",
+  "explanationShort": "<strong>4.Td8</strong> es la respuesta precisa. La torre blanca ocupa la octava fila, bloqueando la torre negra en f8 y manteniendo la ventaja material.",
 
-  "lessonFull": "En la Siciliana, la profilaxis no es pasividad: es inteligencia aplicada antes de que el rival ejecute su plan. La dama en f3 quedaba expuesta al salto Ce4. <strong>Dg3 cierra esa amenaza</strong> y mantiene la presión sobre el flanco de rey sin conceder contraejuego. El jugador que identifica el plan rival y lo neutraliza —sin urgencia, sin ceder la iniciativa— demuestra comprensión profunda.",
+  "lessonFull": "Tras <strong>3...Txf8</strong> las negras capturan la dama, pero las blancas responden con exactitud: <strong>4.Td8</strong>, bloqueando la torre. La secuencia continúa: 4...a2 5.Axa2 Tf4+ 6.Re3 Ta4 7.Ab3 Tb4 8.Td4+ Txd4 9.Ae7 Tf4 10.Ae6+ Rg3 11.Ad6 Rg2 12.Axf4 y las blancas conservan la ventaja decisiva.",
 
-  "errors": "<strong>14.a4</strong> fue la jugada del torneo. Parece activa en el flanco de dama, pero ignora Ce4 y permite que las negras organicen contraataque inmediato.<br><br><strong>14.Cd6+</strong> parece agresivo, pero tras ...Rf8 el caballo queda expuesto sin compensación."
+  "errors": ""
 }
