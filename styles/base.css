@@ -1,0 +1,30 @@
+﻿/* base.css — CSS variables, reset, body, noise overlay, screen system, campaign asset */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --black:#080604;--gold:#d4a84b;--gold-dim:#8a6828;
+  --gold-ghost:#3a2510;--cream:#e8d9b8;--cream-dim:#b09870;
+  --seal:#7a1a10;--text:#a8906a;--ghost:#4a3a22;
+}
+html,body{height:100%;background:var(--black);color:var(--cream);
+  font-family:'EB Garamond','Palatino Linotype',serif;overflow:hidden;}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9000;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:.024;}
+.screen{display:none;height:100vh;flex-direction:column;overflow:hidden;}
+.screen.active{display:flex;}
+
+/* ══ CAMPAIGN ARTWORK — embedded once, used by all 8 cards ══ */
+:root{--ca:url("../assets/img/campaign-base.jpg");}
+.camp-bg{
+  position:absolute;inset:0;
+  /* Dark fill for any letterbox margins (image is ~2:3, card is 140:217 ≈ 0.645 — very close) */
+  background-color:#0a0806;
+  background-image:var(--ca);
+  background-position:center center;
+  background-size:84%;
+  background-repeat:no-repeat;
+  clip-path:url(#shieldClip);
+  transition:filter .4s ease;}
+.shield:not(.open) .camp-bg{filter:brightness(.38) saturate(.22);}
+.camp-ui{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;overflow:visible;}
+.shield.open:hover .camp-bg{filter:brightness(1.06);}

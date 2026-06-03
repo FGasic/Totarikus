@@ -1,0 +1,487 @@
+﻿/* session.js — App state (S), screen manager (show), initHome, startOpening,
+   session flow (countdown, opponent move, thinking phase), doMove, goReveal,
+   _prepareFullReveal (populates the full #revelation screen). */
+
+/* ============================================================
+   APP STATE
+   ============================================================ */
+const S = {
+  phase: 'home',        // home | presenting | moving | thinking | lineplay
+  selected: null, legal: [],
+  hlFrom: null, hlTo: null,
+  lineIdx: 0, movesPlayed: [],
+  deviated: false,
+  countTimer: null,     // Phase A: setTimeout handle
+  thinkTimer: null,     // Phase C: setInterval handle
+  thinkTime: 0,         // Phase C: seconds elapsed
+  campaignDone: [false,false,false,false,false,false,false,false],
+};
+
+/* ============================================================
+   SCREEN MANAGER
+   ============================================================ */
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ============================================================
+   HOME
+   ============================================================ */
+function initHome() {
+  // Close revelation side panels if they were left open
+  ['sPanelLeft', 'sPanelRight'].forEach(id => {
+    const p = document.getElementById(id);
+    if (p) p.classList.remove('open');
+  });
+
+  const grid = document.getElementById('homeGrid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= 8; i++) {
+    const wrap = document.createElement('div');
+    wrap.className = 'shield' + (i === 1 ? ' open' : '');
+    if (S.campaignDone[i - 1]) wrap.classList.add('done');
+    wrap.innerHTML = makeShieldSVG(i, i === 1, S.campaignDone[i - 1]);
+    if (i === 1) wrap.addEventListener('click', startOpening);
+    grid.appendChild(wrap);
+  }
+  show('home');
+  S.phase = 'home';
+}
+
+/* ============================================================
+   OPENING ANIMATION
+   Session board renders behind the overlay — no black cut.
+   ============================================================ */
+function startOpening() {
+  loadExerciseFromConfig(ExerciseConfig);
+  ExerciseConfig.userMove = null;
+  ExerciseConfig.thinkingTimeSeconds = null;
+  const E = EXERCISE;
+
+  // Show session immediately so board is visible behind the opening overlay
+  show('session');
+  S.phase = 'presenting';
+  S.selected = null; S.legal = [];
+  S.lineIdx  = 0; S.movesPlayed = [];
+  S.deviated = false; S.thinkTime = 0;
+  S.hlFrom   = null;  S.hlTo      = null;
+  if (S.countTimer) { clearTimeout(S.countTimer);  S.countTimer = null; }
+  if (S.thinkTimer) { clearInterval(S.thinkTimer); S.thinkTimer = null; }
+  document.getElementById('sCampNum').textContent = 'I';
+  document.getElementById('moveLog').innerHTML = '';
+  ['sPanelLeft','sPanelRight'].forEach(id=>{
+    const p=document.getElementById(id); if(p) p.classList.remove('open');
+  });
+  const veil = document.getElementById('boardVeil');
+  if (veil) { veil.className = 'board-veil'; veil.style.display = ''; }
+
+  initChess(E.initialFen);
+  buildCoords('board', 'boardRanks', 'boardFiles');
+  renderBoard('board', chessGame, null, null, null, [], false);
+  document.getElementById('boardBorder').classList.add('locked');
+  document.getElementById('boardBorder').classList.remove('active');
+
+  // Overlay opening — parchment unfurls ceremonially over pre-rendered board
+  const openingEl = document.getElementById('opening');
+  const oaBg      = openingEl.querySelector('.oa-bg');
+  const oaParch   = document.getElementById('oaParchment');
+  openingEl.style.display = 'flex';
+  openingEl.style.pointerEvents = 'all';
+  if (oaBg)    { oaBg.style.animation   = 'none'; oaBg.style.opacity   = '1'; }
+  if (oaParch) { oaParch.style.animation = 'none';
+                 oaParch.style.clipPath  = 'inset(49% 0 49% 0)';
+                 oaParch.style.opacity   = '1'; }
+  void openingEl.getBoundingClientRect();
+  if (oaBg)    oaBg.style.animation    = 'bgFade 2.15s ease forwards';
+  if (oaParch) oaParch.style.animation = 'parchUnfurl 2.05s cubic-bezier(.2,.68,.2,1) forwards';
+
+  S.countTimer = setTimeout(() => {
+    openingEl.style.display = 'none';
+    openingEl.style.pointerEvents = 'none';
+    if (oaParch) { oaParch.style.animation = 'none';
+                   oaParch.style.clipPath  = 'inset(49% 0 49% 0)';
+                   oaParch.style.opacity   = '1'; }
+    runCountdown(E.presentationSeconds, showOpponentMove);
+  }, 2150);
+}
+
+/* ============================================================
+   SESSION — 3-phase temporal flow
+   Phase A (presenting): initialFen + countdown 5→1, board locked
+   Phase B (moving):     animate opponent move, still locked
+   Phase C (thinking):   board unlocked, ascending timer starts
+   ============================================================ */
+function setTimingArea(content) {
+  const el = document.getElementById('sTimingArea');
+  if (el) el.innerHTML = content;
+}
+
+function startSession() {
+  loadExerciseFromConfig(ExerciseConfig);
+  ExerciseConfig.userMove = null;
+  ExerciseConfig.thinkingTimeSeconds = null;
+
+  const E = EXERCISE;
+  show('session');
+
+  S.phase     = 'presenting';
+  S.selected  = null; S.legal    = [];
+  S.lineIdx   = 0;    S.movesPlayed = [];
+  S.deviated  = false;
+  S.thinkTime = 0;
+  S.hlFrom    = null; S.hlTo = null;
+  if (S.countTimer) { clearTimeout(S.countTimer); S.countTimer = null; }
+  if (S.thinkTimer) { clearInterval(S.thinkTimer); S.thinkTimer = null; }
+
+  document.getElementById('sCampNum').textContent = 'I';
+  document.getElementById('moveLog').innerHTML = '';
+
+  // Load initial position (before opponent move), board locked
+  initChess(E.initialFen);
+  buildCoords('board', 'boardRanks', 'boardFiles');
+  renderBoard('board', chessGame, null, null, null, [], true);
+  document.getElementById('boardBorder').classList.add('locked');
+  document.getElementById('boardBorder').classList.remove('active');
+
+  runCountdown(E.presentationSeconds, showOpponentMove);
+}
+
+function runCountdown(from, onDone) {
+  let n = from;
+  function tick() {
+    if (n < 1) { setTimingArea(''); onDone(); return; }
+    // Re-inject element each tick so CSS animation replays
+    setTimingArea('<div class="s-count-num cd-in">' + n + '</div>');
+    n--;
+    S.countTimer = setTimeout(tick, 1000);
+  }
+  tick();
+}
+
+function showOpponentMove() {
+  S.phase = 'moving';
+  const om   = EXERCISE.opponentMove;
+  const veil = document.getElementById('boardVeil');
+
+  // Highlight the from-square — NO board rebuild, existing DOM untouched
+  updateSquareStates('board', om.from, null, null, []);
+
+  // Subtle atmospheric dim (purely cosmetic, not hiding any flash)
+  if (veil) { veil.style.display = ''; veil.className = 'board-veil dim'; }
+
+  // Brief pause so from-square highlight is visible, then animate the move
+  setTimeout(() => {
+    // Animate the piece ghost from source to destination
+    animatePieceMove('board', om.from, om.to, () => {
+      // Animation complete: advance chess.js state to match what the DOM shows
+      const result = chessGame.move({ from: om.from, to: om.to, promotion: 'q' });
+      if (!result) {
+        // Fallback: chess.js rejected move, sync from criticalFen
+        console.warn('[Totarikus] opponentMove rejected by chess.js; syncing criticalFen');
+        initChess(EXERCISE.criticalFen);
+        syncBoard('board', chessGame);   // non-destructive sync
+      }
+      // Update en passant / castling side effects (rook, captured pawn off-square)
+      syncBoard('board', chessGame);
+      // Update highlights
+      S.hlFrom = om.from; S.hlTo = om.to;
+      updateSquareStates('board', S.hlFrom, S.hlTo, null, []);
+      // Reveal board fully, then enter thinking phase
+      if (veil) veil.className = 'board-veil clear';
+      setTimeout(() => { if (veil) veil.style.display = 'none'; }, 650);
+      setTimeout(enterThinkingPhase, 900);
+    });
+  }, 480);
+}
+
+function enterThinkingPhase() {
+  S.phase = 'thinking';
+  const veil = document.getElementById('boardVeil');
+  if (veil) {
+    veil.className = 'board-veil clear';
+    setTimeout(() => { if (veil) veil.style.display = 'none'; }, 700);
+  }
+  document.getElementById('boardBorder').classList.remove('locked');
+  document.getElementById('boardBorder').classList.add('active');
+  startThinkTimer();
+}
+
+function startThinkTimer() {
+  S.thinkTime = 0;
+  setTimingArea('<div class="s-think-time" id="sThinkTime">0:00</div>');
+  S.thinkTimer = setInterval(() => {
+    S.thinkTime++;
+    const el = document.getElementById('sThinkTime');
+    if (el) el.textContent = Math.floor(S.thinkTime / 60) + ':' + String(S.thinkTime % 60).padStart(2, '0');
+  }, 1000);
+}
+
+/* ============================================================
+   BOARD CLICK (click + click)
+   ============================================================ */
+document.getElementById('board').addEventListener('click', e => {
+  if (drag.justDragged) { drag.justDragged = false; return; }
+  if (S.phase !== 'thinking' && S.phase !== 'lineplay') return;
+  const sqEl = e.target.closest('[data-sq]');
+  if (!sqEl) return;
+  handleClick(sqEl.dataset.sq);
+});
+
+function handleClick(sq) {
+  const side  = EXERCISE ? EXERCISE.sideToMove : 'w';
+  const piece = getPieceAt(sq);
+  if (S.selected) {
+    if (S.legal.includes(sq))                 { doMove(S.selected, sq); return; }
+    if (piece && piece.color === side)         { S.selected = sq; S.legal = getLegalDestinations(sq); refresh(); return; }
+    S.selected = null; S.legal = []; refresh();
+    return;
+  }
+  if (piece && piece.color === side && currentTurn() === side) {
+    S.selected = sq; S.legal = getLegalDestinations(sq); refresh();
+  }
+}
+
+function refresh() {
+  // Never rebuilds the board — only updates CSS classes on existing squares
+  updateSquareStates('board', S.hlFrom, S.hlTo, S.selected, S.legal);
+}
+
+/* ============================================================
+   MOVE EXECUTION
+   ============================================================ */
+function doMove(from, to) {
+  const result = executeMove(from, to);
+  if (!result) { S.selected = null; S.legal = []; refresh(); return; }
+
+  // Stop think timer and record move + time
+  if (S.phase === 'thinking') {
+    if (S.thinkTimer) { clearInterval(S.thinkTimer); S.thinkTimer = null; }
+    if (EXERCISE) {
+      EXERCISE.thinkingTimeSeconds = S.thinkTime;
+      EXERCISE.userMove = { from, to, san: result.san };
+    }
+  }
+
+  S.hlFrom = from; S.hlTo = to;
+  S.selected = null; S.legal = [];
+  syncBoard('board', chessGame);             // sync any special moves (castling, en passant)
+  updateSquareStates('board', S.hlFrom, S.hlTo, null, []);
+
+  const expected   = EXERCISE.mainLine[S.lineIdx];
+  const isCorrect  = expected && expected.isUser && from === expected.from && to === expected.to;
+  const displaySan = expected ? expected.san : result.san;
+
+  S.movesPlayed.push({ from, to, san: displaySan, correct: isCorrect, isUser: true });
+
+  // Freeze the timer display, colour it by correctness
+  const tEl = document.getElementById('sThinkTime');
+  if (tEl) tEl.style.color = isCorrect ? 'var(--gold)' : '#c06050';
+
+  document.getElementById('boardBorder').classList.remove('active');
+
+  if (isCorrect) {
+    S.lineIdx++;
+    S.phase = 'lineplay';
+    S.lineIdx < EXERCISE.mainLine.length
+      ? setTimeout(() => playRival(S.lineIdx), 900)
+      : setTimeout(goReveal, 800);
+  } else {
+    S.deviated = true;
+    S.phase = 'lineplay';
+    setTimeout(goReveal, 1000);
+  }
+}
+
+function playRival(idx) {
+  const mv = EXERCISE.mainLine[idx];
+  if (!mv || mv.isUser) { setTimeout(goReveal, 600); return; }
+  const result = executeMove(mv.from, mv.to);
+  if (!result) { console.warn('Rival move failed:', mv); setTimeout(goReveal, 600); return; }
+  S.hlFrom = mv.from; S.hlTo = mv.to; S.lineIdx++;
+  S.movesPlayed.push({ from: mv.from, to: mv.to, san: mv.san, correct: true, isUser: false });
+  syncBoard('board', chessGame);
+  updateSquareStates('board', S.hlFrom, S.hlTo, null, []);
+  setTimeout(goReveal, 1200);
+}
+
+/* ============================================================
+   PHASE UTILITIES — no-ops (session has no text panels)
+   ============================================================ */
+function setPhaseUI(_p) {}
+function setStep(_s)    {}
+function logMove(_m)    {}
+
+/* ============================================================
+   REVELATION — side panels slide in. Board stays still.
+   Left: verdict + errors. Right: main concept + explanation.
+   ============================================================ */
+function goReveal() {
+  if (S.thinkTimer) { clearInterval(S.thinkTimer); S.thinkTimer = null; }
+  if (S.countTimer) { clearTimeout(S.countTimer);  S.countTimer = null; }
+  S.campaignDone[0] = true;
+
+  const E         = EXERCISE;
+  const userMoved = S.movesPlayed.find(m => m.isUser);
+  const isCorrect = userMoved ? userMoved.correct : false;
+
+  // ── LEFT PANEL ──────────────────────────────────────────────────
+  const verdictEl = document.getElementById('spVerdict');
+  verdictEl.textContent = isCorrect ? '✦  Correcto' : '◇  Otra línea';
+  verdictEl.className   = 'sp-verdict ' + (isCorrect ? 'correct' : 'wrong');
+
+  if (E.thinkingTimeSeconds !== null) {
+    const m   = Math.floor(E.thinkingTimeSeconds / 60);
+    const sec = E.thinkingTimeSeconds % 60;
+    const col = isCorrect ? 'var(--gold)' : '#b05040';
+    document.getElementById('spThinkTime').innerHTML =
+      '<span style="color:' + col + '">' + m + ':' +
+      String(sec).padStart(2,'0') + '</span> · tiempo de cálculo';
+  }
+  const altEl = document.getElementById('spAltMoves');
+  altEl.innerHTML = '';
+  if (S.deviated && userMoved) {
+    const row = document.createElement('div');
+    row.className = 'sp-move-row error-move';
+    row.innerHTML =
+      '<div style="display:flex;flex-direction:column;gap:3px;width:100%">' +
+      '<span class="sp-move-san">' + userMoved.san + '</span>' +
+      '<span class="sp-move-why">Tu jugada · no es la idea principal</span></div>';
+    altEl.appendChild(row);
+  }
+  (E.plausibleErrors || []).forEach(pe => {
+    const row = document.createElement('div');
+    row.className = 'sp-move-row error-move';
+    row.innerHTML =
+      '<div style="display:flex;flex-direction:column;gap:3px;width:100%">' +
+      '<span class="sp-move-san">' + pe.label + '</span>' +
+      '<span class="sp-move-why">' + pe.why + '</span></div>';
+    altEl.appendChild(row);
+  });
+
+  // ── RIGHT PANEL ─────────────────────────────────────────────────
+  document.getElementById('spConcept').textContent   = E.concept  || '—';
+  document.getElementById('spLesson').textContent    = E.lesson   || '—';
+  document.getElementById('spExplanation').innerHTML = E.explanationShort || '—';
+
+  const mainMovesEl = document.getElementById('spMainMoves');
+  mainMovesEl.innerHTML = '';
+  E.mainLine.forEach(mv => {
+    const row = document.createElement('div');
+    row.className = 'sp-move-row' + (mv.isUser ? ' main-move' : '');
+    row.innerHTML =
+      '<span class="sp-move-san ' + (mv.isUser ? '' : 'sp-move-san-rival') + '">' +
+      mv.label + '</span>';
+    mainMovesEl.appendChild(row);
+  });
+
+  // Freeze timer display
+  const tEl = document.getElementById('sThinkTime');
+  if (tEl) tEl.style.color = isCorrect ? 'var(--gold)' : '#b05040';
+
+  // Open side panels — board stays immobile
+  setTimeout(() => {
+    document.getElementById('sPanelLeft').classList.add('open');
+    document.getElementById('sPanelRight').classList.add('open');
+  }, 120);
+
+  _prepareFullReveal(E);
+}
+
+/* ============================================================
+   FULL REVELATION — populates the #revelation screen.
+   Called at the end of goReveal() after side panels open.
+   ============================================================ */
+function _prepareFullReveal(E) {
+  // ── 1. Header ──────────────────────────────────────────────
+  const headerEl = document.getElementById('revHeader');
+  if (headerEl) headerEl.textContent = 'Campaña I · Revelación';
+
+  // ── 2. Concept title + lesson tag ──────────────────────────
+  const conceptEl = document.getElementById('revConcept');
+  if (conceptEl) conceptEl.textContent = E.concept || '—';
+
+  const lessonTagEl = document.getElementById('revLessonTag');
+  if (lessonTagEl) lessonTagEl.textContent = E.lesson || '—';
+
+  // ── 3. Main explanation (already has HTML formatting) ──────
+  const explainEl = document.getElementById('revExplain');
+  if (explainEl) explainEl.innerHTML = E.explanationShort || '—';
+
+  // ── 4. User's played line ───────────────────────────────────
+  const userLineEl = document.getElementById('revUserLine');
+  if (userLineEl) {
+    userLineEl.innerHTML = '';
+    S.movesPlayed.forEach(mv => {
+      const chip = document.createElement('div');
+      chip.className = 'rev-move' +
+        (mv.isUser ? (mv.correct ? ' user-ok' : ' user-bad') : ' rival-mv');
+      chip.textContent = mv.san;
+      userLineEl.appendChild(chip);
+    });
+    // If no moves recorded yet, show a fallback
+    if (!S.movesPlayed.length) {
+      userLineEl.innerHTML = '<em style="color:var(--ghost);font-size:12px;">Sin jugadas registradas</em>';
+    }
+  }
+
+  // ── 5. Deviation notice ─────────────────────────────────────
+  const devBlock = document.getElementById('revDevBlock');
+  const devText  = document.getElementById('revDevText');
+  const userMoved = S.movesPlayed.find(m => m.isUser);
+  if (S.deviated && devBlock && devText) {
+    devBlock.style.display = '';
+    const solSan     = E.solutionMove ? E.solutionMove.san : '—';
+    // E.userMove.san holds the real algebraic notation of what the user played
+    const actualSan  = (E.userMove && E.userMove.san) ? E.userMove.san : (userMoved ? userMoved.san : '—');
+    devText.innerHTML = '<strong>' + actualSan + '</strong> no es la idea principal. ' +
+      'La clave era <strong>' + solSan + '</strong>.';
+  } else if (devBlock) {
+    devBlock.style.display = 'none';
+  }
+
+  // ── 6. Revelation board ─────────────────────────────────────
+  // Show the position after the main line if user was correct,
+  // or the critical position (user's decision point) if they deviated.
+  const revFen = S.deviated
+    ? (E.criticalFen || E.fenAfterMain)
+    : (E.fenAfterMain || E.criticalFen);
+  if (revFen) {
+    try {
+      const revGame = new Chess(revFen);
+      buildCoords('revBoard', 'revRanks', 'revFiles');
+      renderBoard('revBoard', revGame, null, null, null, [], false);
+    } catch (err) {
+      console.warn('[Totarikus] revBoard render failed:', err);
+    }
+  }
+
+  // ── 7. Main line move chips (below the board) ───────────────
+  const mainLineEl = document.getElementById('revMainLine');
+  if (mainLineEl) {
+    mainLineEl.innerHTML = '';
+    (E.mainLine || []).forEach(mv => {
+      const chip = document.createElement('div');
+      chip.className = 'rev-move' + (mv.isUser ? ' main' : ' rival-mv');
+      chip.textContent = mv.label || mv.san;
+      mainLineEl.appendChild(chip);
+    });
+  }
+
+  // ── 8. Full lesson text (right panel) ──────────────────────
+  const lessonFullEl = document.getElementById('revLessonFull');
+  if (lessonFullEl) lessonFullEl.innerHTML = E.lessonFull || E.explanationShort || '—';
+
+  // ── 9. Plausible errors (right panel) ──────────────────────
+  const errorsEl = document.getElementById('revErrors');
+  if (errorsEl) errorsEl.innerHTML = E.errors || '—';
+}
+
+document.getElementById('btnFullRevPanel').addEventListener('click', () => show('revelation'));
+document.getElementById('btnHomeFromPanel').addEventListener('click', initHome);
+document.getElementById('btnReturn').addEventListener('click', initHome);
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+initHome();

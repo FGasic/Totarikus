@@ -1,0 +1,11 @@
+﻿/* animations.css — fadeDown, fadeUp, responsive media queries */
+/* ==================== ANIMATIONS ==================== */
+@keyframes fadeDown{from{transform:translateY(-14px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+@keyframes fadeUp{from{transform:translateY(14px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+@media(max-width:860px){
+  .s-body{grid-template-columns:1fr;}
+  .s-left,.s-right{display:none;}
+  .h-grid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);}
+  .r-body{grid-template-columns:1fr;}
+  .r-left,.r-right{display:none;}
+  .r-board-col{padding:0;}}

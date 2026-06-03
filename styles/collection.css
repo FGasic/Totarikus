@@ -1,0 +1,141 @@
+﻿/* collection.css — home screen, campaign shields, candle flame, parchment unfurl */
+/* ==================== HOME ==================== */
+#home{
+  align-items:center;justify-content:center;
+  padding:clamp(10px,2vh,28px) clamp(16px,2.5vw,40px);
+  gap:clamp(8px,1.4vh,18px);
+  background:
+    radial-gradient(ellipse 75% 50% at 50% 20%,rgba(190,130,45,.12) 0,transparent 60%),
+    radial-gradient(ellipse at top left,rgba(90,50,20,.2) 0,transparent 36%),
+    radial-gradient(ellipse at top right,rgba(90,50,20,.2) 0,transparent 36%),
+    var(--black);}
+.h-head{flex-shrink:0;text-align:center;animation:fadeDown 1.2s ease both;}
+.h-brand{font-family:'Cinzel Decorative',serif;
+  font-size:clamp(18px,2.8vw,40px);font-weight:400;
+  letter-spacing:.4em;color:var(--cream);text-transform:uppercase;
+  margin-left:.4em;line-height:1;}
+.h-rule{display:flex;align-items:center;justify-content:center;
+  gap:12px;margin-top:clamp(8px,1.2vh,14px);}
+.h-rl{width:50px;height:.5px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);}
+.h-grid{
+  flex:1 1 0;min-height:0;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  grid-template-rows:repeat(2,1fr);
+  gap:clamp(6px,1.1vh,14px);
+  width:min(100%,860px);
+  animation:fadeUp 1.4s ease .2s both;}
+.shield{position:relative;overflow:hidden;cursor:default;
+  aspect-ratio:140/217;
+  transition:transform .45s cubic-bezier(.22,.68,0,1.2),filter .45s;}
+.shield svg{width:100%;height:100%;display:block;}
+.shield.open{cursor:pointer;}
+.shield.open:hover{transform:translateY(-5px) scale(1.022);
+  filter:drop-shadow(0 6px 18px rgba(212,168,75,.22));}
+.h-foot{flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  gap:10px;opacity:.48;animation:fadeUp 1.7s ease .45s both;}
+.h-foot span{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.5em;
+  color:var(--ghost);text-transform:uppercase;}
+
+/* ==================== OPENING ==================== */
+/* Transparent overlay — session board visible underneath throughout */
+#opening{position:fixed;inset:0;z-index:200;background:transparent;
+  align-items:center;justify-content:center;pointer-events:none;}
+.oa-bg{position:absolute;inset:0;background:var(--black);opacity:1;}
+.oa-svg{width:min(260px,50vw);position:relative;z-index:1;}
+@keyframes shieldReveal{
+  0%  {transform:scale(.48) translateY(8px);opacity:0;}
+  12% {opacity:1;}
+  40% {transform:scale(1.04) translateY(-2px);opacity:1;}
+  100%{transform:scale(4.8) translateY(0);opacity:0;}}
+@keyframes bgFade{
+  0%{opacity:1;}60%{opacity:.9;}100%{opacity:0;}}
+
+/* ==================== CANDLE ==================== */
+@keyframes cGlow{0%,100%{opacity:.38;}42%{opacity:.68;}78%{opacity:.52;}}
+@keyframes cF1{
+  0%{transform:scale(1,1) skewX(0deg) rotate(0deg);opacity:.90;}
+  18%{transform:scale(.91,.94) skewX(-3.2deg) rotate(-.8deg);opacity:.80;}
+  38%{transform:scale(1.05,1) skewX(2.1deg) rotate(.6deg);opacity:.92;}
+  62%{transform:scale(.96,.97) skewX(-1.4deg) rotate(-.4deg);opacity:.86;}
+  80%{transform:scale(1.03,.98) skewX(1.2deg) rotate(.3deg);opacity:.88;}
+  100%{transform:scale(1,1) skewX(0deg) rotate(0deg);opacity:.90;}}
+@keyframes cF2{
+  0%{transform:scale(1,1) translateY(0);opacity:.88;}
+  30%{transform:scale(.84,.88) translateY(1.2px);opacity:.68;}
+  65%{transform:scale(1.08,.95) translateY(-1.4px);opacity:.84;}
+  100%{transform:scale(1,1) translateY(0);opacity:.88;}}
+@keyframes cF3{
+  0%{opacity:.90;transform:scale(1,1);}
+  22%{opacity:.58;transform:scale(.78,.84) translateY(.7px);}
+  55%{opacity:.88;transform:scale(1.06,.95);}
+  78%{opacity:.62;transform:scale(.82,.88) translateY(.5px);}
+  100%{opacity:.86;transform:scale(1,1);}}
+.c-glow{animation:cGlow 2.1s ease-in-out infinite;}
+.c-f1,.c-f2,.c-f3{transform-box:fill-box;transform-origin:center bottom;}
+.c-f1{animation:cF1 2.15s cubic-bezier(.4,0,.2,1) infinite;}
+.c-f2{animation:cF2 1.05s ease-in-out infinite alternate;}
+.c-f3{animation:cF3  .76s ease-in-out infinite alternate;}
+
+/* ==================== PARCHMENT UNFURL ==================== */
+@keyframes parchUnfurl{
+  0%{clip-path:inset(49% 0 49% 0);opacity:1;}
+  44%{clip-path:inset(0% 0 0% 0);opacity:1;}
+  73%{clip-path:inset(0% 0 0% 0);opacity:.9;}
+  100%{clip-path:inset(0% 0 0% 0);opacity:0;}}
+.oa-parchment{position:absolute;inset:0;display:flex;flex-direction:column;
+  pointer-events:none;clip-path:inset(49% 0 49% 0);}
+.oap-top,.oap-bottom{flex-shrink:0;height:38px;}
+.oap-top{
+  background:
+    /* Hard shadow at the very top edge (gap between roll and wall) */
+    linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 22%),
+    /* Side shadow: depth of the cylinder */
+    linear-gradient(90deg,rgba(0,0,0,.75) 0%,rgba(0,0,0,.30) 6%,rgba(0,0,0,.08) 18%,transparent 30%,transparent 70%,rgba(0,0,0,.08) 82%,rgba(0,0,0,.30) 94%,rgba(0,0,0,.75) 100%),
+    /* Lit centre of cylinder face */
+    radial-gradient(ellipse at 50% 55%,rgba(220,165,60,.28) 0%,transparent 58%),
+    /* Cylinder: dark at base → lit at curve face → dark at top */
+    linear-gradient(180deg,#100602 0%,#2e1406 12%,#5a2e10 28%,#8a4c1c 44%,#b0681e 58%,#cc8228 72%,#d08a2c 85%,#bc7020 95%,#a05c18 100%);}
+.oap-bottom{
+  background:
+    linear-gradient(0deg,rgba(0,0,0,.55) 0%,transparent 22%),
+    linear-gradient(90deg,rgba(0,0,0,.75) 0%,rgba(0,0,0,.30) 6%,rgba(0,0,0,.08) 18%,transparent 30%,transparent 70%,rgba(0,0,0,.08) 82%,rgba(0,0,0,.30) 94%,rgba(0,0,0,.75) 100%),
+    radial-gradient(ellipse at 50% 45%,rgba(220,165,60,.28) 0%,transparent 58%),
+    linear-gradient(0deg,#100602 0%,#2e1406 12%,#5a2e10 28%,#8a4c1c 44%,#b0681e 58%,#cc8228 72%,#d08a2c 85%,#bc7020 95%,#a05c18 100%);}
+.oap-body{
+  flex:1;
+  background:
+    /* Fine horizontal grain — linen fiber direction */
+    repeating-linear-gradient(0deg,
+      transparent 0,transparent 19px,
+      rgba(50,25,4,.065) 19px,rgba(50,25,4,.065) 20px),
+    /* Cross-grain (paper has two-directional fiber) */
+    repeating-linear-gradient(90deg,
+      transparent 0,transparent 35px,
+      rgba(80,40,6,.028) 35px,rgba(80,40,6,.028) 36px),
+    /* Age spot: upper-left (most lit — candle is top-left) */
+    radial-gradient(ellipse at 18% 8%,rgba(248,180,55,.38) 0%,rgba(210,140,38,.16) 25%,transparent 52%),
+    /* Age spot: centre-right (cooler dark patch) */
+    radial-gradient(ellipse at 75% 52%,rgba(60,28,5,.22) 0%,transparent 36%),
+    /* Age spot: lower-left corner (moisture/time stain) */
+    radial-gradient(ellipse at 12% 88%,rgba(42,18,3,.24) 0%,transparent 28%),
+    /* Age spot: upper-right corner */
+    radial-gradient(ellipse at 84% 12%,rgba(38,15,2,.18) 0%,transparent 22%),
+    /* Diagonal age gradient (paper fades unevenly) */
+    linear-gradient(148deg,rgba(215,145,38,.22) 0%,transparent 38%,rgba(55,25,6,.20) 100%),
+    /* Burn edges: top + bottom (heavier) */
+    linear-gradient(180deg,rgba(6,2,1,.72) 0%,rgba(6,2,1,.28) 4.5%,transparent 11%,transparent 89%,rgba(6,2,1,.30) 95.5%,rgba(6,2,1,.76) 100%),
+    /* Burn edges: left + right */
+    linear-gradient(90deg,rgba(6,2,1,.76) 0%,rgba(6,2,1,.28) 3.5%,transparent 10%,transparent 90%,rgba(6,2,1,.28) 96.5%,rgba(6,2,1,.76) 100%),
+    /* General vignette (paper yellows toward center, darkens at edges) */
+    radial-gradient(ellipse at 50% 50%,transparent 18%,rgba(28,12,2,.32) 100%),
+    /* Parchment base: 12-stop diagonal for maximum tonal variation */
+    linear-gradient(152deg,
+      #6e4210 0%,#8a5618 4%,#a87028 9%,#c28836 15%,
+      #d89c42 22%,#e8ae4c 30%,#f0bc56 40%,#eebc54 51%,
+      #e4b048 62%,#d49c3e 72%,#bc8432 82%,#a07028 90%,
+      #846018 96%,#6a4c12 100%);}
+.shield.open{overflow:visible;}
+
+/* Shield open — candle glow may extend beyond card bounds */
+.shield.open{overflow:visible;}
+

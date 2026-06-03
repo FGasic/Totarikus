@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Totarikus</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cinzel+Decorative:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+
+  <!-- Styles (order matters: base first, then layers) -->
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/collection.css">
+  <link rel="stylesheet" href="styles/board.css">
+  <link rel="stylesheet" href="styles/revelation.css">
+  <link rel="stylesheet" href="styles/animations.css">
+
+  <!-- Chess engine -->
+  <script src="lib/chess.min.js"></script>
+</head>
+<body>
+
+<!-- ==================== HOME ==================== -->
+<section id="home" class="screen active">
+  <header class="h-head">
+    <svg width="52" height="26" viewBox="0 0 56 28" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 12px;">
+      <path d="M2 26L6 9L11 19L16 5L21 15L28 1L35 15L40 5L45 19L50 9L54 26Z" fill="none" stroke="#8a6828" stroke-width=".9" stroke-linejoin="round"/>
+      <line x1="0" y1="27" x2="56" y2="27" stroke="#5a4218" stroke-width=".5"/>
+      <circle cx="6"  cy="9"  r="1.2" fill="#8a6828"/>
+      <circle cx="16" cy="5"  r="1.2" fill="#8a6828"/>
+      <circle cx="28" cy="2"  r="2"   fill="#d4a84b"/>
+      <circle cx="40" cy="5"  r="1.2" fill="#8a6828"/>
+      <circle cx="50" cy="9"  r="1.2" fill="#8a6828"/>
+    </svg>
+    <div class="h-brand">Totarikus</div>
+    <div class="h-rule">
+      <div class="h-rl"></div>
+      <svg width="20" height="10" viewBox="0 0 22 12">
+        <path d="M11 1L14 5L20 6L14 7L11 11L8 7L2 6L8 5Z" fill="none" stroke="#6a5020" stroke-width=".7" stroke-linejoin="round"/>
+        <circle cx="11" cy="6" r="1.2" fill="#8a6828"/>
+      </svg>
+      <div class="h-rl"></div>
+    </div>
+  </header>
+  <div class="h-grid" id="homeGrid">
+    <!-- Campaign shields rendered dynamically by initHome() in session.js -->
+  </div>
+  <footer class="h-foot">
+    <div style="width:24px;height:.5px;background:#3a2a10;"></div>
+    <span>Anno · MMXXVI</span>
+    <div style="width:24px;height:.5px;background:#3a2a10;"></div>
+  </footer>
+</section>
+
+<!-- ==================== OPENING ==================== -->
+<section id="opening" class="screen">
+  <div class="oa-bg"></div>
+  <div class="oa-parchment" id="oaParchment">
+    <div class="oap-top"></div>
+    <div class="oap-body"></div>
+    <div class="oap-bottom"></div>
+  </div>
+</section>
+
+<!-- ==================== SESSION ==================== -->
+<section id="session" class="screen">
+  <div class="s-inner">
+    <div class="s-topbar">
+      <span class="s-brand">Totarikus</span>
+      <span class="s-campnum" id="sCampNum">I</span>
+    </div>
+    <div class="s-timing-area" id="sTimingArea"></div>
+    <div class="s-board-area">
+      <div class="board-outer">
+        <div class="board-ranks" id="boardRanks"></div>
+        <div class="board-border locked" id="boardBorder">
+          <div id="board"></div>
+          <div class="board-veil" id="boardVeil"></div>
+        </div>
+      </div>
+      <div class="board-files" id="boardFiles"></div>
+    </div>
+    <div id="moveLog" style="display:none;"></div>
+  </div>
+</section>
+
+<!-- Side panels (position:fixed — do not displace board) -->
+<div class="s-side-panel sp-left" id="sPanelLeft">
+  <div class="sp-heading">Otras líneas</div>
+  <div class="sp-verdict" id="spVerdict"></div>
+  <div class="sp-think-time" id="spThinkTime"></div>
+  <div class="sp-divider"></div>
+  <div id="spAltMoves"></div>
+  <div class="sp-divider"></div>
+  <button class="sp-btn secondary" id="btnHomeFromPanel">← Colección</button>
+</div>
+
+<div class="s-side-panel sp-right" id="sPanelRight">
+  <div class="sp-heading">La idea</div>
+  <div class="sp-concept" id="spConcept"></div>
+  <div class="sp-lesson-tag" id="spLesson"></div>
+  <div id="spMainMoves" style="margin-bottom:14px;"></div>
+  <div class="sp-divider"></div>
+  <div class="sp-explanation" id="spExplanation"></div>
+  <div class="sp-divider"></div>
+  <button class="sp-btn primary" id="btnFullRevPanel">Análisis completo →</button>
+</div>
+
+<!-- ==================== REVELATION ==================== -->
+<section id="revelation" class="screen">
+  <div class="r-layout">
+    <header class="r-header">
+      <div class="r-header-brand">Totarikus</div>
+      <div class="r-header-title" id="revHeader">Campaña I · Revelación</div>
+      <div class="r-header-title">Pasaje completado</div>
+    </header>
+    <div class="r-body">
+      <div class="r-left">
+        <div class="rev-label">Concepto</div>
+        <div class="rev-concept" id="revConcept">—</div>
+        <div class="rev-lesson-tag" id="revLessonTag">—</div>
+        <div class="rev-explanation" id="revExplain">—</div>
+        <div class="rev-line-title">Tu línea</div>
+        <div class="rev-moves" id="revUserLine"></div>
+        <div id="revDevBlock" style="display:none;">
+          <div class="rev-deviation"><p id="revDevText">—</p></div>
+        </div>
+        <button class="btn-return" id="btnReturn">← Volver a la colección</button>
+      </div>
+      <div class="r-board-col">
+        <div class="board-outer">
+          <div class="board-ranks" id="revRanks" style="height:clamp(220px,28vw,360px);left:-15px;"></div>
+          <div class="board-border" id="revBoardBorder">
+            <div id="revBoard"></div>
+          </div>
+        </div>
+        <div class="board-files" id="revFiles" style="width:clamp(220px,28vw,360px);"></div>
+        <div class="rev-board-title">Línea principal</div>
+        <div class="rev-main-line" id="revMainLine"></div>
+      </div>
+      <div class="r-right">
+        <div class="rev-label">Lección</div>
+        <div class="rev-lesson-full" id="revLessonFull">—</div>
+        <div class="rev-errors-title">Errores plausibles</div>
+        <div class="rev-errors" id="revErrors">—</div>
+      </div>
+    </div>
+    <footer class="r-footer"><span>Totarikus · Anno MMXXVI</span></footer>
+  </div>
+</section>
+
+<!-- Hidden SVG clip-path for campaign shields -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <clipPath id="shieldClip" clipPathUnits="objectBoundingBox">
+      <path d="M.0714 .0369 L.9286 .0369 L.9286 .6820
+               Q.9286 .7834 .8429 .8295
+               L.5000 .9677
+               L.1571 .8295
+               Q.0714 .7834 .0714 .6820 Z"/>
+    </clipPath>
+  </defs>
+</svg>
+
+<!-- Scripts (load order is critical: dependencies before dependents) -->
+<script src="src/exercises.js"></script>
+<script src="src/campaign.js"></script>
+<script src="src/board.js"></script>
+<script src="src/drag.js"></script>
+<script src="src/session.js"></script>
+
+</body>
+</html>
