@@ -9,8 +9,9 @@
 function makeShieldSVG(num, open, done) {
   const ro = ['I','II','III','IV','V','VI','VII','VIII'][num - 1];
   const fz = ro.length > 3 ? 18 : ro.length > 2 ? 22 : 26;
-  const rfz  = ro.length >= 4 ? 10 : ro.length >= 3 ? 13 : ro.length >= 2 ? 15 : 20;
-  const yNum = 57 + Math.round(rfz * 0.35);
+  const rfz  = ro.length >= 4 ? 11 : ro.length >= 3 ? 13 : ro.length >= 2 ? 18 : 30;
+  const cy_num = 63;
+  const yNum = cy_num + Math.round(rfz * 0.35);
   const G  = open ? '#c8a040' : '#2e2010';
   const G2 = open ? '#9a7828' : '#201808';
   const TG = open ? '#f0d888' : '#403018';
@@ -44,6 +45,12 @@ function makeShieldSVG(num, open, done) {
       <stop offset=".80" stop-color="#903808" stop-opacity=".04"/>
       <stop offset="1"   stop-color="#602005" stop-opacity="0"/>
     </radialGradient>
+    <!-- Numeral gold gradient — vertical gold catch-light matching the raster "I" -->
+    <linearGradient id="nG${num}" x1="70" y1="${yNum - Math.round(rfz*.72)}" x2="70" y2="${yNum}" gradientUnits="userSpaceOnUse">
+      <stop offset="0"   stop-color="#faeaa4"/>
+      <stop offset=".38" stop-color="#e8c870"/>
+      <stop offset="1"   stop-color="#b48830"/>
+    </linearGradient>
     <!-- Organic flame distortion — Camillo Visini feTurbulence technique
          xChannelSelector R = lateral sway; yChannelSelector A = minimal vertical
          so the flame dances sideways without drifting upward -->
@@ -136,45 +143,45 @@ function makeShieldSVG(num, open, done) {
        Photo flame in SVG coords: tip≈y29, center≈y38, wick/base≈y47.
        Elements stack upward from the wick. Glow radiates from wick downward+outward.
        Camillo Visini feTurbulence provides organic lateral sway. -->
-  <!-- Ambient wick glow — centered at measured wick (cx=54, cy=47) -->
-  <ellipse class="c-glow" cx="54" cy="47" rx="20" ry="16"
+  <!-- Ambient wick glow — centered at wick (cx=57, cy=63 at bg-size 72%) -->
+  <ellipse class="c-glow" cx="57" cy="63" rx="20" ry="14"
            fill="url(#fH${num})" style="mix-blend-mode:screen;"
            filter="url(#fD${num})"/>
-  <!-- Outer flame body — bottom anchored at wick (cy+ry=47) -->
-  <ellipse class="c-f1" cx="54" cy="38" rx="6.5" ry="9"
-           fill="rgba(255,168,38,.38)" style="mix-blend-mode:screen;"
+  <!-- Outer flame body — bottom anchored at wick (cy+ry=63) -->
+  <ellipse class="c-f1" cx="57" cy="56" rx="7" ry="7"
+           fill="rgba(255,168,38,.42)" style="mix-blend-mode:screen;"
            filter="url(#fD${num})"/>
   <!-- Bright inner core — upper flame -->
-  <ellipse class="c-f2" cx="54" cy="34" rx="4" ry="6.5"
-           fill="rgba(255,222,95,.28)" style="mix-blend-mode:screen;"
+  <ellipse class="c-f2" cx="57" cy="51.5" rx="4.5" ry="5.5"
+           fill="rgba(255,222,95,.32)" style="mix-blend-mode:screen;"
            filter="url(#fD${num})"/>
-  <!-- Hot tip / haze — rising above visible flame -->
-  <ellipse class="c-f3" cx="54" cy="29.5" rx="2" ry="3.5"
-           fill="rgba(255,252,195,.22)" style="mix-blend-mode:screen;"
+  <!-- Hot tip / rising haze above visible flame -->
+  <ellipse class="c-f3" cx="57" cy="47" rx="2.5" ry="4"
+           fill="rgba(255,252,195,.26)" style="mix-blend-mode:screen;"
            filter="url(#fD${num})"/>
   ` : ''}
   <!-- ── NUMERAL CIRCLE: covers raster "I", injects per-campaign numeral ── -->
-  <ellipse cx="70" cy="57" rx="14" ry="14" fill="${open?'#0e0c08':'rgba(10,8,5,.82)'}"/>
-  <circle cx="70" cy="57" r="15.5" fill="none"
+  <ellipse cx="70" cy="${cy_num}" rx="14" ry="14" fill="${open?'#0e0c08':'rgba(10,8,5,.82)'}"/>
+  <circle cx="70" cy="${cy_num}" r="15.5" fill="none"
           stroke="${open?'#9a7228':'#3a2010'}" stroke-width="1.1"
           opacity="${open?.68:.44}"/>
-  <circle cx="70" cy="57" r="12.5" fill="none"
+  <circle cx="70" cy="${cy_num}" r="12.5" fill="none"
           stroke="${open?'rgba(200,160,60,.35)':'rgba(90,55,15,.26)'}" stroke-width=".38"/>
-  <!-- Shadow layer: offset dark copy for engraved depth -->
-  <text x="70.6" y="${yNum + 0.8}" text-anchor="middle"
+  <!-- Shadow: depth layer for engraved look, offset down-right -->
+  <text x="71" y="${yNum + 1}" text-anchor="middle"
         font-family="Cinzel Decorative,Cinzel,Georgia,serif"
         font-weight="700" font-size="${rfz}"
-        fill="${open?'rgba(20,8,2,.68)':'rgba(10,5,1,.45)'}"
-        letter-spacing="${rfz >= 15 ? '2' : rfz >= 13 ? '.6' : '.3'}">${ro}</text>
-  <!-- Main numeral: warm gold with engraved stroke, bold Cinzel Decorative -->
+        fill="${open?'rgba(18,6,1,.75)':'rgba(10,5,1,.45)'}"
+        letter-spacing="${rfz >= 18 ? '2' : rfz >= 13 ? '.6' : '.3'}">${ro}</text>
+  <!-- Main numeral: luminous gradient gold, Cinzel Decorative 700 -->
   <text x="70" y="${yNum}" text-anchor="middle"
         font-family="Cinzel Decorative,Cinzel,Georgia,serif"
         font-weight="700" font-size="${rfz}"
-        fill="${open?'#eac870':'#8a6018'}"
-        stroke="${open?'rgba(48,18,3,.46)':'rgba(16,7,1,.34)'}"
-        stroke-width=".5" paint-order="stroke"
-        opacity="${open?.96:.65}"
-        letter-spacing="${rfz >= 15 ? '2' : rfz >= 13 ? '.6' : '.3'}">${ro}</text>
+        fill="${open?`url(#nG${num})`:'#8a6018'}"
+        stroke="${open?'rgba(38,14,2,.42)':'rgba(14,6,1,.32)'}"
+        stroke-width="${rfz >= 20 ? '.65' : '.45'}" paint-order="stroke"
+        opacity="${open?.97:.65}"
+        letter-spacing="${rfz >= 18 ? '2' : rfz >= 13 ? '.6' : '.3'}">${ro}</text>
   ${seal}
 </svg>`;
 
