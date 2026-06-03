@@ -1,0 +1,58 @@
+{
+  "id": "campaign-1-001",
+  "campaign": 1,
+  "title": "La jugada profiláctica",
+  "subtitle": "Prevenir antes de atacar",
+
+  "sourceType": "pgn",
+  "sourceFile": "source.pgn",
+
+  "critical": {
+    "moveNumber": 14,
+    "sideToMove": "white",
+    "moment": "before"
+  },
+
+  "opponentMoveDisplay": "13...Cc5",
+
+  "solution": {
+    "san": "Qg3",
+    "mainLine": [
+      { "san": "Qg3", "isUser": true,  "label": "14.Dg3"   },
+      { "san": "Ne4", "isUser": false, "label": "14...Ce4" }
+    ],
+    "idea": "La dama se retira profilácticamente, controlando f4 y vigilando Ce4."
+  },
+
+  "alternatives": [
+    {
+      "san":     "a4",
+      "label":   "14.a4",
+      "verdict": "incorrect",
+      "why":     "Ignora ...Ce4. La ventaja se evapora."
+    },
+    {
+      "san":          "Nd6+",
+      "label":        "14.Cd6+",
+      "verdict":      "illustrative",
+      "why":          "Tras ...Rf8 el caballo queda expuesto sin compensación.",
+      "illustrative": true,
+      "fromOverride": "b5",
+      "toOverride":   "d6"
+    }
+  ],
+
+  "concepts": ["profilaxis", "restricción", "iniciativa"],
+
+  "concept":  "La jugada profiláctica",
+  "lesson":   "Prevenir antes de atacar.",
+  "medal":    "prophylaxis",
+
+  "presentationSeconds": 5,
+
+  "explanationShort": "<strong>14.Dg3</strong> es la clave. La dama se retira profilácticamente, controlando f4 y vigilando Ce4. Si las negras juegan <strong>14...Ce4</strong> de todas formas, Axe4 recupera con ventaja. La jugada del torneo, <strong>14.a4</strong>, cedió la iniciativa de inmediato.",
+
+  "lessonFull": "En la Siciliana, la profilaxis no es pasividad: es inteligencia aplicada antes de que el rival ejecute su plan. La dama en f3 quedaba expuesta al salto Ce4. <strong>Dg3 cierra esa amenaza</strong> y mantiene la presión sobre el flanco de rey sin conceder contraejuego. El jugador que identifica el plan rival y lo neutraliza —sin urgencia, sin ceder la iniciativa— demuestra comprensión profunda.",
+
+  "errors": "<strong>14.a4</strong> fue la jugada del torneo. Parece activa en el flanco de dama, pero ignora Ce4 y permite que las negras organicen contraataque inmediato.<br><br><strong>14.Cd6+</strong> parece agresivo, pero tras ...Rf8 el caballo queda expuesto sin compensación."
+}
