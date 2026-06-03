@@ -153,23 +153,23 @@
   cursor:default;user-select:none;overflow:hidden;}
 /* Light squares — warm parchment with grain */
 .sq.light{
-  background-color:#B88040;
+  background-color:#B08038;
   background-image:
-    radial-gradient(ellipse at 28% 20%, rgba(255,245,200,.22) 0%, transparent 55%),
-    radial-gradient(ellipse at 80% 80%, rgba(150,90,20,.09) 0%, transparent 45%),
-    repeating-linear-gradient(112deg,transparent 0,transparent 2px,rgba(160,100,25,.055) 2px,rgba(160,100,25,.055) 2.4px),
-    repeating-linear-gradient(22deg,transparent 0,transparent 4.5px,rgba(130,75,15,.03) 4.5px,rgba(130,75,15,.03) 4.9px);}
+    radial-gradient(ellipse at 28% 20%, rgba(255,245,200,.13) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 80%, rgba(150,90,20,.05) 0%, transparent 45%),
+    repeating-linear-gradient(112deg,transparent 0,transparent 2px,rgba(160,100,25,.030) 2px,rgba(160,100,25,.030) 2.4px),
+    repeating-linear-gradient(22deg,transparent 0,transparent 4.5px,rgba(130,75,15,.015) 4.5px,rgba(130,75,15,.015) 4.9px);}
 /* Dark squares — walnut with depth */
 .sq.dark{
   background-color:#2A1206;
   background-image:
-    radial-gradient(ellipse at 70% 15%, rgba(185,125,48,.28) 0%, transparent 50%),
-    radial-gradient(ellipse at 20% 85%, rgba(0,0,0,.24) 0%, transparent 42%),
-    repeating-linear-gradient(112deg,transparent 0,transparent 3px,rgba(0,0,0,.078) 3px,rgba(0,0,0,.078) 3.4px),
-    repeating-linear-gradient(22deg,transparent 0,transparent 5.5px,rgba(230,165,60,.038) 5.5px,rgba(230,165,60,.038) 5.9px);}
-.sq.hl-from{background:#7C4210!important;}
-/* hl-to: warm amber inset border — doesn't darken the square, preserves piece readability */
-.sq.hl-to{background:#5A2C08!important;box-shadow:inset 0 0 0 2px rgba(210,155,45,.72)!important;}
+    radial-gradient(ellipse at 70% 15%, rgba(185,125,48,.16) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 85%, rgba(0,0,0,.16) 0%, transparent 42%),
+    repeating-linear-gradient(112deg,transparent 0,transparent 3px,rgba(0,0,0,.042) 3px,rgba(0,0,0,.042) 3.4px),
+    repeating-linear-gradient(22deg,transparent 0,transparent 5.5px,rgba(230,165,60,.018) 5.5px,rgba(230,165,60,.018) 5.9px);}
+.sq.hl-from{background:#65380E!important;}
+/* hl-to: muted brass/aged amber — warmer base so pieces stay readable */
+.sq.hl-to{background:#7A4820!important;box-shadow:inset 0 0 0 2px rgba(192,136,40,.62)!important;}
 .sq.hl-to img{opacity:1!important;}
 .sq.selected{background-color:#784010!important;background-image:none!important;}
 .sq.legal::after{content:"";position:absolute;width:31%;height:31%;border-radius:50%;
@@ -180,18 +180,18 @@
 .sq img{display:block;pointer-events:none;user-select:none;position:relative;z-index:2;
   width:92%;height:92%;}
 /* Tonal softening — no pure white or pure black */
-/* ── White pieces: warm ivory/bone — brightness pulled back from .86 to .82 ── */
+/* ── White pieces: warm ivory/bone ── */
 .sq img[data-side="w"]{
   filter:
-    sepia(18%) brightness(.84) saturate(.74) contrast(1.04)
-    drop-shadow(0 2px 4px rgba(0,0,0,.62));}
-/* ── Black pieces: dark stone/obsidian — brightness .58 keeps highlight lines
-   readable on both light and dark squares while body stays dark stone ── */
+    sepia(24%) brightness(.80) saturate(.68) contrast(1.05)
+    drop-shadow(0 2px 5px rgba(0,0,0,.65));}
+/* ── Black pieces: dark stone/obsidian with full-silhouette amber contour ── */
 .sq img[data-side="b"]{
   filter:
-    sepia(14%) brightness(.62) saturate(.58) contrast(1.16)
-    drop-shadow(0 2px 4px rgba(0,0,0,.60))
-    drop-shadow(0 0 3px rgba(200,145,30,.28));}
+    sepia(12%) brightness(.58) saturate(.50) contrast(1.20)
+    drop-shadow(0 0 3px rgba(188,132,48,.75))
+    drop-shadow(0 0 1.5px rgba(152,104,32,.90))
+    drop-shadow(0 2px 5px rgba(0,0,0,.74));}
 @keyframes piecePop{from{transform:scale(.28);opacity:0;}to{transform:scale(1);opacity:1;}}
 
 /* Board coords */
