@@ -9,6 +9,8 @@
 function makeShieldSVG(num, open, done) {
   const ro = ['I','II','III','IV','V','VI','VII','VIII'][num - 1];
   const fz = ro.length > 3 ? 18 : ro.length > 2 ? 22 : 26;
+  const rfz  = ro.length >= 4 ? 10 : ro.length >= 3 ? 13 : ro.length >= 2 ? 15 : 18;
+  const yNum = 57 + Math.round(rfz * 0.35);
   const G  = open ? '#c8a040' : '#2e2010';
   const G2 = open ? '#9a7828' : '#201808';
   const TG = open ? '#f0d888' : '#403018';
@@ -134,29 +136,35 @@ function makeShieldSVG(num, open, done) {
        Photo flame in SVG coords: tip≈y29, center≈y38, wick/base≈y47.
        Elements stack upward from the wick. Glow radiates from wick downward+outward.
        Camillo Visini feTurbulence provides organic lateral sway. -->
-  <!-- Ambient wick glow — large, centered at wick (cy=44), radiates outward -->
-  <ellipse class="c-glow" cx="53" cy="40" rx="20" ry="16"
+  <!-- Ambient wick glow — centered at wick (cy=44), spreads upward and outward -->
+  <ellipse class="c-glow" cx="55" cy="44" rx="20" ry="16"
            fill="url(#fH${num})" style="mix-blend-mode:screen;"
            filter="url(#fD${num})"/>
-  <!-- Outer flame body — from wick up through mid-flame (cy=38) -->
-  <ellipse class="c-f1" cx="53" cy="40" rx="6.5" ry="9"
+  <!-- Outer flame body — base at wick, rises to mid-flame -->
+  <ellipse class="c-f1" cx="55" cy="38" rx="6.5" ry="9"
            fill="rgba(255,168,38,.38)" style="mix-blend-mode:screen;"
            filter="url(#fD${num})"/>
-  <!-- Bright inner zone — upper half of flame (cy=34) -->
-  <ellipse class="c-f2" cx="53.4" cy="37" rx="4" ry="6.5"
+  <!-- Bright inner core — upper flame -->
+  <ellipse class="c-f2" cx="55" cy="34" rx="4" ry="6.5"
            fill="rgba(255,222,95,.28)" style="mix-blend-mode:screen;"
            filter="url(#fD${num})"/>
-  <!-- Hot tip — near flame top (cy=29-30), smallest and brightest -->
-  <ellipse class="c-f3" cx="53" cy="33.5" rx="2" ry="3.5"
+  <!-- Hot tip / haze — nascent smoke rising above the wick -->
+  <ellipse class="c-f3" cx="55" cy="29.5" rx="2" ry="3.5"
            fill="rgba(255,252,195,.22)" style="mix-blend-mode:screen;"
            filter="url(#fD${num})"/>
   ` : ''}
-  <!-- Numeral at TOP — locked cards only (open card shows image's built-in I) -->
-  <line x1="${open?46:50}" y1="13.5" x2="${open?94:90}" y2="13.5"
-        stroke="${open?'#c8a040':'#7a5a20'}" stroke-width=".30" opacity="${open?0:.50}"/>
-  <text x="70" y="23" text-anchor="middle"
-        font-family="Cinzel Decorative,Cinzel,Georgia,serif" font-size="${open?fz*.82:fz*.70}"
-        fill="${open?'#f0d888':'#a07e30'}" opacity="${open?0:.68}" letter-spacing="1">${ro}</text>
+  <!-- ── NUMERAL CIRCLE: covers raster "I", injects per-campaign numeral ── -->
+  <ellipse cx="70" cy="57" rx="14" ry="14" fill="${open?'#0e0c08':'rgba(10,8,5,.82)'}"/>
+  <circle cx="70" cy="57" r="15.5" fill="none"
+          stroke="${open?'#9a7228':'#3a2010'}" stroke-width="1.1"
+          opacity="${open?.68:.44}"/>
+  <circle cx="70" cy="57" r="12.5" fill="none"
+          stroke="${open?'rgba(200,160,60,.35)':'rgba(90,55,15,.26)'}" stroke-width=".38"/>
+  <text x="70" y="${yNum}" text-anchor="middle"
+        font-family="Cinzel Decorative,Cinzel,Georgia,serif"
+        font-size="${rfz}" fill="${open?'#d4a84b':'#9a7020'}"
+        opacity="${open?.90:.60}"
+        letter-spacing="${ro.length > 2 ? '.5' : '1'}">${ro}</text>
   ${seal}
 </svg>`;
 
