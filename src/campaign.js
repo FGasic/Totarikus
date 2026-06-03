@@ -4,7 +4,9 @@
    raster: img/campaign-N-reference.png — set as inline style on .camp-bg. */
 
 function makeShieldSVG(num, open, done) {
-  const imgSrc = `img/campaign-${num}-reference.png`;
+  const imgSrc = open
+    ? `img/campaign-${num}-reference.png`
+    : `img/apagado_${num}.png`;
   const G  = open ? '#c8a040' : '#2e2010';
   const G2 = open ? '#9a7828' : '#201808';
 
