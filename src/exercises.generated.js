@@ -35,7 +35,7 @@ window.GENERATED_EXERCISES = [
       "to": "d8",
       "san": "Td8"
     },
-    "fenAfterMain": "3R1rB1/8/8/8/3K2kB/p7/8/8 b - - 1 4",
+    "fenAfterMain": "8/8/4B3/8/5B2/4K3/6k1/8 b - - 0 12",
     "mainLine": [
       {
         "from": "d7",
@@ -43,6 +43,118 @@ window.GENERATED_EXERCISES = [
         "san": "Td8",
         "isUser": true,
         "label": "4.Td8"
+      },
+      {
+        "from": "a3",
+        "to": "a2",
+        "san": "a2",
+        "isUser": false,
+        "label": "4...a2"
+      },
+      {
+        "from": "g8",
+        "to": "a2",
+        "san": "Axa2",
+        "isUser": true,
+        "label": "5.Axa2"
+      },
+      {
+        "from": "f8",
+        "to": "f4",
+        "san": "Tf4+",
+        "isUser": false,
+        "label": "5...Tf4+"
+      },
+      {
+        "from": "d4",
+        "to": "e3",
+        "san": "Re3",
+        "isUser": true,
+        "label": "6.Re3"
+      },
+      {
+        "from": "f4",
+        "to": "a4",
+        "san": "Ta4",
+        "isUser": false,
+        "label": "6...Ta4"
+      },
+      {
+        "from": "a2",
+        "to": "b3",
+        "san": "Ab3",
+        "isUser": true,
+        "label": "7.Ab3"
+      },
+      {
+        "from": "a4",
+        "to": "b4",
+        "san": "Tb4",
+        "isUser": false,
+        "label": "7...Tb4"
+      },
+      {
+        "from": "d8",
+        "to": "d4",
+        "san": "Td4+",
+        "isUser": true,
+        "label": "8.Td4+"
+      },
+      {
+        "from": "b4",
+        "to": "d4",
+        "san": "Txd4",
+        "isUser": false,
+        "label": "8...Txd4"
+      },
+      {
+        "from": "h4",
+        "to": "e7",
+        "san": "Ae7",
+        "isUser": true,
+        "label": "9.Ae7"
+      },
+      {
+        "from": "d4",
+        "to": "f4",
+        "san": "Tf4",
+        "isUser": false,
+        "label": "9...Tf4"
+      },
+      {
+        "from": "b3",
+        "to": "e6",
+        "san": "Ae6+",
+        "isUser": true,
+        "label": "10.Ae6+"
+      },
+      {
+        "from": "g4",
+        "to": "g3",
+        "san": "Rg3",
+        "isUser": false,
+        "label": "10...Rg3"
+      },
+      {
+        "from": "e7",
+        "to": "d6",
+        "san": "Ad6",
+        "isUser": true,
+        "label": "11.Ad6"
+      },
+      {
+        "from": "g3",
+        "to": "g2",
+        "san": "Rg2",
+        "isUser": false,
+        "label": "11...Rg2"
+      },
+      {
+        "from": "d6",
+        "to": "f4",
+        "san": "Axf4",
+        "isUser": true,
+        "label": "12.Axf4"
       }
     ],
     "variations": [],

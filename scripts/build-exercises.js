@@ -212,8 +212,7 @@ function processExercise(exFile) {
     fail(id, `Solution move "${solSan}" is illegal in critical position`);
     return null;
   }
-  const fenAfterMain = chess.fen(); // position after solution move (used for revelation board)
-  ok(id, `Solution "${solSan}" → ${solResult.from}→${solResult.to}, FEN after: ${fenAfterMain}`);
+  ok(id, `Solution "${solSan}" → ${solResult.from}→${solResult.to}`);
 
   // solutionMove: use display SAN from mainLine[0].label
   const solDisplaySan = ex.solution.mainLine && ex.solution.mainLine[0]
@@ -240,6 +239,8 @@ function processExercise(exFile) {
     });
   }
   ok(id, `mainLine validated (${mainLine.length} move(s))`);
+  const fenAfterMain = chess.fen(); // position after the full main line (used for revelation board)
+  ok(id, `fenAfterMain (full line): ${fenAfterMain}`);
 
   // ── Validate alternatives → plausibleErrors ──────────────────────────────
   const plausibleErrors = [];

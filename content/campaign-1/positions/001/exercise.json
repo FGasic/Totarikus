@@ -18,7 +18,23 @@
   "solution": {
     "san": "Rd8",
     "mainLine": [
-      { "san": "Rd8", "isUser": true, "label": "4.Td8" }
+      { "san": "Rd8",  "isUser": true,  "label": "4.Td8"   },
+      { "san": "a2",   "isUser": false, "label": "4...a2"  },
+      { "san": "Bxa2", "isUser": true,  "label": "5.Axa2"  },
+      { "san": "Rf4+", "isUser": false, "label": "5...Tf4+" },
+      { "san": "Ke3",  "isUser": true,  "label": "6.Re3"   },
+      { "san": "Ra4",  "isUser": false, "label": "6...Ta4"  },
+      { "san": "Bb3",  "isUser": true,  "label": "7.Ab3"   },
+      { "san": "Rb4",  "isUser": false, "label": "7...Tb4"  },
+      { "san": "Rd4+", "isUser": true,  "label": "8.Td4+"  },
+      { "san": "Rxd4", "isUser": false, "label": "8...Txd4" },
+      { "san": "Be7",  "isUser": true,  "label": "9.Ae7"   },
+      { "san": "Rf4",  "isUser": false, "label": "9...Tf4"  },
+      { "san": "Be6+", "isUser": true,  "label": "10.Ae6+" },
+      { "san": "Kg3",  "isUser": false, "label": "10...Rg3" },
+      { "san": "Bd6",  "isUser": true,  "label": "11.Ad6"  },
+      { "san": "Kg2",  "isUser": false, "label": "11...Rg2" },
+      { "san": "Bxf4", "isUser": true,  "label": "12.Axf4" }
     ],
     "idea": "La torre ocupa d8, bloqueando la torre negra y manteniendo la presión."
   },

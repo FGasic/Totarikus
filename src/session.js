@@ -6,11 +6,17 @@
    APP STATE
    ============================================================ */
 const S = {
-  phase: 'home',        // home | presenting | moving | thinking | lineplay
+  phase: 'home',        // home | presenting | moving | thinking | lineplay | rival
   selected: null, legal: [],
   hlFrom: null, hlTo: null,
   lineIdx: 0, movesPlayed: [],
   deviated: false,
+  // deviation recovery — saved when user plays a legal but wrong move
+  preErrorFen:       null,   // board FEN immediately before the wrong move
+  preErrorHlFrom:    null,   // highlight 'from' that was showing before the wrong move
+  preErrorHlTo:      null,   // highlight 'to' that was showing before the wrong move
+  deviationLineIdx:  0,      // mainLine index at the moment of deviation
+  deviationExpected: null,   // mainLine entry the user should have played
   countTimer: null,     // Phase A: setTimeout handle
   thinkTimer: null,     // Phase C: setInterval handle
   thinkTime: 0,         // Phase C: seconds elapsed
@@ -66,6 +72,8 @@ function startOpening() {
   S.lineIdx  = 0; S.movesPlayed = [];
   S.deviated = false; S.thinkTime = 0;
   S.hlFrom   = null;  S.hlTo      = null;
+  S.preErrorFen = null; S.preErrorHlFrom = null; S.preErrorHlTo = null;
+  S.deviationLineIdx = 0; S.deviationExpected = null;
   if (S.countTimer) { clearTimeout(S.countTimer);  S.countTimer = null; }
   if (S.thinkTimer) { clearInterval(S.thinkTimer); S.thinkTimer = null; }
   document.getElementById('sCampNum').textContent = 'I';
@@ -131,6 +139,8 @@ function startSession() {
   S.deviated  = false;
   S.thinkTime = 0;
   S.hlFrom    = null; S.hlTo = null;
+  S.preErrorFen = null; S.preErrorHlFrom = null; S.preErrorHlTo = null;
+  S.deviationLineIdx = 0; S.deviationExpected = null;
   if (S.countTimer) { clearTimeout(S.countTimer); S.countTimer = null; }
   if (S.thinkTimer) { clearInterval(S.thinkTimer); S.thinkTimer = null; }
 
@@ -251,6 +261,11 @@ function refresh() {
    MOVE EXECUTION
    ============================================================ */
 function doMove(from, to) {
+  // Capture board state BEFORE executing the move (needed for Reintentar recovery)
+  const preMoveF   = chessGame.fen();
+  const prevHlFrom = S.hlFrom;
+  const prevHlTo   = S.hlTo;
+
   const result = executeMove(from, to);
   if (!result) { S.selected = null; S.legal = []; refresh(); return; }
 
@@ -282,12 +297,17 @@ function doMove(from, to) {
 
   if (isCorrect) {
     S.lineIdx++;
-    S.phase = 'lineplay';
+    S.phase = 'rival'; // block clicks during opponent animation
     S.lineIdx < EXERCISE.mainLine.length
       ? setTimeout(() => playRival(S.lineIdx), 900)
       : setTimeout(goReveal, 800);
   } else {
-    S.deviated = true;
+    S.deviated         = true;
+    S.preErrorFen      = preMoveF;
+    S.preErrorHlFrom   = prevHlFrom;
+    S.preErrorHlTo     = prevHlTo;
+    S.deviationLineIdx = S.lineIdx;
+    S.deviationExpected = EXERCISE.mainLine[S.lineIdx] || null;
     S.phase = 'lineplay';
     setTimeout(goReveal, 1000);
   }
@@ -295,14 +315,115 @@ function doMove(from, to) {
 
 function playRival(idx) {
   const mv = EXERCISE.mainLine[idx];
-  if (!mv || mv.isUser) { setTimeout(goReveal, 600); return; }
+  if (!mv || mv.isUser) { continueLineOrReveal(); return; }
+  S.phase = 'rival';
   const result = executeMove(mv.from, mv.to);
-  if (!result) { console.warn('Rival move failed:', mv); setTimeout(goReveal, 600); return; }
+  if (!result) { console.warn('Rival move failed:', mv); goReveal(); return; }
   S.hlFrom = mv.from; S.hlTo = mv.to; S.lineIdx++;
   S.movesPlayed.push({ from: mv.from, to: mv.to, san: mv.san, correct: true, isUser: false });
   syncBoard('board', chessGame);
   updateSquareStates('board', S.hlFrom, S.hlTo, null, []);
-  setTimeout(goReveal, 1200);
+  setTimeout(continueLineOrReveal, 900);
+}
+
+function continueLineOrReveal() {
+  const next = EXERCISE.mainLine[S.lineIdx];
+  if (!next) { goReveal(); return; }
+  if (next.isUser) {
+    S.phase = 'lineplay';
+    document.getElementById('boardBorder').classList.remove('locked');
+    document.getElementById('boardBorder').classList.add('active');
+    return;
+  }
+  // Another consecutive opponent move (unusual but safe)
+  setTimeout(() => playRival(S.lineIdx), 200);
+}
+
+/* ============================================================
+   DEVIATION RECOVERY — three pedagogical actions
+   ============================================================ */
+
+// Button 1 — restore the board to the pre-error position and let user retry
+function doRetry() {
+  if (!S.preErrorFen) return;
+
+  // Close side panels
+  ['sPanelLeft','sPanelRight'].forEach(id => {
+    const p = document.getElementById(id); if (p) p.classList.remove('open');
+  });
+
+  // Remove the last wrong user move from history
+  const lastUserIdx = S.movesPlayed.reduce((best, m, i) => m.isUser ? i : best, -1);
+  if (lastUserIdx >= 0) S.movesPlayed.splice(lastUserIdx, 1);
+
+  // Restore board to pre-error position
+  initChess(S.preErrorFen);
+  syncBoard('board', chessGame);
+  S.hlFrom = S.preErrorHlFrom; S.hlTo = S.preErrorHlTo;
+  updateSquareStates('board', S.hlFrom, S.hlTo, null, []);
+
+  // Restore exercise state to the deviation point
+  S.lineIdx  = S.deviationLineIdx;
+  S.deviated = false;
+  S.selected = null; S.legal = [];
+
+  // Reset timer color to neutral
+  const tEl = document.getElementById('sThinkTime');
+  if (tEl) tEl.style.color = 'var(--gold-dim)';
+
+  // Unlock board for the user
+  S.phase = 'lineplay';
+  document.getElementById('boardBorder').classList.remove('locked');
+  document.getElementById('boardBorder').classList.add('active');
+}
+
+// Button 2 — restore board to pre-error position, then auto-play the correct continuation
+function doShowContinuation() {
+  if (!S.preErrorFen) return;
+
+  // Close side panels
+  ['sPanelLeft','sPanelRight'].forEach(id => {
+    const p = document.getElementById(id); if (p) p.classList.remove('open');
+  });
+
+  // Restore board to pre-error position
+  initChess(S.preErrorFen);
+  syncBoard('board', chessGame);
+  S.hlFrom = S.preErrorHlFrom; S.hlTo = S.preErrorHlTo;
+  updateSquareStates('board', S.hlFrom, S.hlTo, null, []);
+
+  // Restore line index and lock board (user just watches)
+  S.lineIdx  = S.deviationLineIdx;
+  S.selected = null; S.legal = [];
+  S.phase    = 'rival';
+  document.getElementById('boardBorder').classList.remove('active');
+  document.getElementById('boardBorder').classList.add('locked');
+
+  // Reset timer color
+  const tEl = document.getElementById('sThinkTime');
+  if (tEl) tEl.style.color = 'var(--gold-dim)';
+
+  // Auto-play the correct continuation (all remaining main-line moves)
+  setTimeout(() => autoPlayFromIdx(S.lineIdx), 600);
+}
+
+// Auto-play every remaining main-line move with highlights and delays
+function autoPlayFromIdx(idx) {
+  const mv = EXERCISE.mainLine[idx];
+  if (!mv) { setTimeout(goReveal, 500); return; }
+
+  S.phase = 'rival';
+  // Briefly highlight the from-square before the move
+  updateSquareStates('board', mv.from, null, null, []);
+
+  setTimeout(() => {
+    const result = executeMove(mv.from, mv.to);
+    if (!result) { console.warn('[Totarikus] autoPlay move failed:', mv); goReveal(); return; }
+    S.hlFrom = mv.from; S.hlTo = mv.to; S.lineIdx++;
+    syncBoard('board', chessGame);
+    updateSquareStates('board', S.hlFrom, S.hlTo, null, []);
+    setTimeout(() => autoPlayFromIdx(S.lineIdx), 700);
+  }, 300);
 }
 
 /* ============================================================
@@ -321,9 +442,13 @@ function goReveal() {
   if (S.countTimer) { clearTimeout(S.countTimer);  S.countTimer = null; }
   S.campaignDone[0] = true;
 
-  const E         = EXERCISE;
-  const userMoved = S.movesPlayed.find(m => m.isUser);
-  const isCorrect = userMoved ? userMoved.correct : false;
+  const E          = EXERCISE;
+  const userMoved  = S.movesPlayed.find(m => m.isUser);  // first user move (for time)
+  // When deviated, the wrong move is the LAST user move in the history
+  const wrongMoved = S.deviated
+    ? (S.movesPlayed.slice().reverse().find(m => m.isUser) || userMoved)
+    : null;
+  const isCorrect  = !S.deviated && (userMoved ? userMoved.correct : false);
 
   // ── LEFT PANEL ──────────────────────────────────────────────────
   const verdictEl = document.getElementById('spVerdict');
@@ -341,13 +466,51 @@ function goReveal() {
   const altEl = document.getElementById('spAltMoves');
   altEl.innerHTML = '';
   if (S.deviated && userMoved) {
+    const expectedSan = S.deviationExpected ? S.deviationExpected.san : '—';
+    const wrongSan    = wrongMoved ? wrongMoved.san : (userMoved ? userMoved.san : '—');
+
+    // ── Wrong-move detail row ────────────────────────────────
     const row = document.createElement('div');
     row.className = 'sp-move-row error-move';
     row.innerHTML =
-      '<div style="display:flex;flex-direction:column;gap:3px;width:100%">' +
-      '<span class="sp-move-san">' + userMoved.san + '</span>' +
-      '<span class="sp-move-why">Tu jugada · no es la idea principal</span></div>';
+      '<div style="display:flex;flex-direction:column;gap:5px;width:100%">' +
+      '<div style="display:flex;align-items:baseline;gap:6px">' +
+      '<span style="font-family:\'EB Garamond\',serif;font-size:10px;' +
+        'color:var(--text);letter-spacing:.03em">Tu jugada:</span>' +
+      '<span class="sp-move-san">' + wrongSan + '</span></div>' +
+      '<div style="display:flex;align-items:baseline;gap:6px">' +
+      '<span style="font-family:\'EB Garamond\',serif;font-size:10px;' +
+        'color:var(--text);letter-spacing:.03em">Esperada:</span>' +
+      '<span class="sp-move-san" style="color:var(--gold)">' + expectedSan + '</span></div>' +
+      '</div>';
     altEl.appendChild(row);
+
+    // ── Pedagogical hint ─────────────────────────────────────
+    const hintEl = document.createElement('div');
+    hintEl.style.cssText = 'font-family:\'EB Garamond\',serif;font-style:italic;' +
+      'font-size:11px;color:var(--text);line-height:1.45;padding:4px 2px 8px;opacity:.75;';
+    hintEl.textContent =
+      'Desde aquí puedes reintentar, ver la continuación correcta o abrir el análisis completo.';
+    altEl.appendChild(hintEl);
+
+    // ── Three pedagogical action buttons ─────────────────────
+    const btn1 = document.createElement('button');
+    btn1.className = 'sp-btn sp-btn-action secondary';
+    btn1.textContent = '↺ Reintentar desde esta posición';
+    btn1.addEventListener('click', doRetry);
+    altEl.appendChild(btn1);
+
+    const btn2 = document.createElement('button');
+    btn2.className = 'sp-btn sp-btn-action secondary';
+    btn2.textContent = '▶ Ver continuación correcta';
+    btn2.addEventListener('click', doShowContinuation);
+    altEl.appendChild(btn2);
+
+    const btn3 = document.createElement('button');
+    btn3.className = 'sp-btn sp-btn-action primary';
+    btn3.textContent = '📜 Ver análisis completo';
+    btn3.addEventListener('click', () => show('revelation'));
+    altEl.appendChild(btn3);
   }
   (E.plausibleErrors || []).forEach(pe => {
     const row = document.createElement('div');
