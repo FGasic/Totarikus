@@ -270,7 +270,7 @@ function doMove(from, to) {
 
   const expected   = EXERCISE.mainLine[S.lineIdx];
   const isCorrect  = expected && expected.isUser && from === expected.from && to === expected.to;
-  const displaySan = expected ? expected.san : result.san;
+  const displaySan = isCorrect ? expected.san : result.san;
 
   S.movesPlayed.push({ from, to, san: displaySan, correct: isCorrect, isUser: true });
 
