@@ -550,10 +550,11 @@ function goReveal() {
   const tEl = document.getElementById('sThinkTime');
   if (tEl) tEl.style.color = isCorrect ? 'var(--gold)' : '#b05040';
 
-  // Open side panels — board stays immobile
+  // Open side panels — board stays immobile.
+  // On deviation: left panel only (user must use "Ver análisis completo" for the right panel).
   setTimeout(() => {
     document.getElementById('sPanelLeft').classList.add('open');
-    document.getElementById('sPanelRight').classList.add('open');
+    if (!S.deviated) document.getElementById('sPanelRight').classList.add('open');
   }, 120);
 
   _prepareFullReveal(E);
