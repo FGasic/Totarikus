@@ -29,6 +29,14 @@ const S = {
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  // Side panels must be closed when leaving session — they are position:fixed
+  // and would otherwise overlay the revelation or home screens.
+  if (id !== 'session') {
+    ['sPanelLeft','sPanelRight'].forEach(pid => {
+      const p = document.getElementById(pid);
+      if (p) p.classList.remove('open');
+    });
+  }
 }
 
 /* ============================================================
@@ -552,97 +560,176 @@ function goReveal() {
 }
 
 /* ============================================================
+   ANALYSIS VIEWER — isolated state, never mutates puzzle state S
+   ============================================================ */
+let analysisPly   = 0;
+let analysisFens  = [];   // [criticalFen, afterMove1, afterMove2, …]
+let analysisMoves = [];   // [null, label1, label2, …]
+
+function analysisGo(ply) {
+  analysisPly = Math.max(0, Math.min(ply, analysisFens.length - 1));
+  _renderAnalysisBoard();
+  _updateNavLabel();
+  _updateNotationActive();
+}
+
+function _renderAnalysisBoard() {
+  const fen = analysisFens[analysisPly];
+  if (!fen) return;
+  try {
+    const g = new Chess(fen);
+    renderBoard('revBoard', g, null, null, null, [], false);
+    if (analysisPly > 0) {
+      const mv = (EXERCISE.mainLine || [])[analysisPly - 1];
+      if (mv) updateSquareStates('revBoard', mv.from, mv.to, null, []);
+    }
+  } catch (err) {
+    console.warn('[Totarikus] analysis board error:', err);
+  }
+}
+
+function _updateNavLabel() {
+  const el = document.getElementById('revNavLabel');
+  if (!el) return;
+  el.textContent = analysisPly === 0
+    ? 'Inicio'
+    : (analysisMoves[analysisPly] || '—');
+}
+
+function _updateNotationActive() {
+  const notationEl = document.getElementById('revNotation');
+  if (!notationEl) return;
+  let activeEl = null;
+  notationEl.querySelectorAll('.rev-move-token').forEach(span => {
+    const ply    = parseInt(span.dataset.ply, 10);
+    const active = ply === analysisPly;
+    span.classList.toggle('active', active);
+    if (active) activeEl = span;
+  });
+  if (activeEl && document.getElementById('revelation').classList.contains('active')) {
+    activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+}
+
+function _buildNotation(E) {
+  const notationEl = document.getElementById('revNotation');
+  if (!notationEl) return;
+  notationEl.innerHTML = '';
+  let currentRow = null;
+
+  (E.mainLine || []).forEach((mv, idx) => {
+    const ply   = idx + 1;
+    const label = mv.label || mv.san;
+
+    // Black move: "N...text"   White move: "N.text"
+    const blackM = label.match(/^(\d+)\.\.\.(.+)/);
+    const whiteM = !blackM && label.match(/^(\d+)\.(.+)/);
+    const isWhite = !!whiteM;
+
+    if (isWhite || currentRow === null) {
+      currentRow = document.createElement('div');
+      currentRow.className = 'rev-notation-row';
+      const numEl = document.createElement('span');
+      numEl.className = 'rev-move-num';
+      numEl.textContent = (isWhite ? whiteM[1] : (blackM ? blackM[1] : '')) + '.';
+      currentRow.appendChild(numEl);
+      if (!isWhite) {
+        // Black starts a row: placeholder for the missing white move
+        const blank = document.createElement('span');
+        blank.className = 'rev-move-token';
+        blank.style.cssText = 'cursor:default;color:var(--ghost);';
+        blank.textContent = ' ';
+        currentRow.appendChild(blank);
+      }
+      notationEl.appendChild(currentRow);
+    }
+
+    const moveText = isWhite ? whiteM[2] : (blackM ? blackM[2] : label);
+    const span = document.createElement('span');
+    span.className = 'rev-move-token' + (mv.isUser ? '' : ' rival');
+    span.dataset.ply = String(ply);
+    span.textContent = moveText;
+    span.addEventListener('click', () => analysisGo(ply));
+    currentRow.appendChild(span);
+  });
+}
+
+/* ============================================================
    FULL REVELATION — populates the #revelation screen.
    Called at the end of goReveal() after side panels open.
    ============================================================ */
 function _prepareFullReveal(E) {
-  // ── 1. Header ──────────────────────────────────────────────
+  // 1. Header
   const headerEl = document.getElementById('revHeader');
-  if (headerEl) headerEl.textContent = 'Campaña I · Revelación';
+  if (headerEl) headerEl.textContent = 'Campaña I · Análisis';
 
-  // ── 2. Concept title + lesson tag ──────────────────────────
-  const conceptEl = document.getElementById('revConcept');
-  if (conceptEl) conceptEl.textContent = E.concept || '—';
-
+  // 2. Concept + lesson tag (compact)
+  const conceptEl   = document.getElementById('revConcept');
   const lessonTagEl = document.getElementById('revLessonTag');
-  if (lessonTagEl) lessonTagEl.textContent = E.lesson || '—';
+  if (conceptEl)   conceptEl.textContent   = E.concept || '—';
+  if (lessonTagEl) lessonTagEl.textContent = E.lesson  || '—';
 
-  // ── 3. Main explanation (already has HTML formatting) ──────
-  const explainEl = document.getElementById('revExplain');
-  if (explainEl) explainEl.innerHTML = E.explanationShort || '—';
-
-  // ── 4. User's played line ───────────────────────────────────
-  const userLineEl = document.getElementById('revUserLine');
-  if (userLineEl) {
-    userLineEl.innerHTML = '';
-    S.movesPlayed.forEach(mv => {
-      const chip = document.createElement('div');
-      chip.className = 'rev-move' +
-        (mv.isUser ? (mv.correct ? ' user-ok' : ' user-bad') : ' rival-mv');
-      chip.textContent = mv.san;
-      userLineEl.appendChild(chip);
-    });
-    // If no moves recorded yet, show a fallback
-    if (!S.movesPlayed.length) {
-      userLineEl.innerHTML = '<em style="color:var(--ghost);font-size:12px;">Sin jugadas registradas</em>';
+  // 3. Build analysis FEN array: criticalFen + replay mainLine
+  analysisFens  = [E.criticalFen || E.initialFen];
+  analysisMoves = [null];
+  try {
+    const tmp = new Chess(E.criticalFen || E.initialFen);
+    for (const mv of (E.mainLine || [])) {
+      const r = tmp.move({ from: mv.from, to: mv.to, promotion: 'q' });
+      if (!r) break;
+      analysisFens.push(tmp.fen());
+      analysisMoves.push(mv.label || mv.san);
     }
+  } catch (err) {
+    console.warn('[Totarikus] analysis state build error:', err);
   }
 
-  // ── 5. Deviation notice ─────────────────────────────────────
+  // 4. Deviation summary
   const devBlock = document.getElementById('revDevBlock');
   const devText  = document.getElementById('revDevText');
-  const userMoved = S.movesPlayed.find(m => m.isUser);
   if (S.deviated && devBlock && devText) {
     devBlock.style.display = '';
-    const solSan     = E.solutionMove ? E.solutionMove.san : '—';
-    // E.userMove.san holds the real algebraic notation of what the user played
-    const actualSan  = (E.userMove && E.userMove.san) ? E.userMove.san : (userMoved ? userMoved.san : '—');
-    devText.innerHTML = '<strong>' + actualSan + '</strong> no es la idea principal. ' +
-      'La clave era <strong>' + solSan + '</strong>.';
+    const wrongMove   = S.movesPlayed.slice().reverse().find(m => m.isUser);
+    const actualSan   = (E.userMove && E.userMove.san) ? E.userMove.san
+                        : (wrongMove ? wrongMove.san : '—');
+    const expectedSan = S.deviationExpected ? S.deviationExpected.san : '—';
+    devText.innerHTML = 'Tu jugada: <strong>' + actualSan + '</strong>'
+      + ' · Esperada: <strong>' + expectedSan + '</strong>';
   } else if (devBlock) {
     devBlock.style.display = 'none';
   }
 
-  // ── 6. Revelation board ─────────────────────────────────────
-  // Show the position after the main line if user was correct,
-  // or the critical position (user's decision point) if they deviated.
-  const revFen = S.deviated
-    ? (E.criticalFen || E.fenAfterMain)
-    : (E.fenAfterMain || E.criticalFen);
-  if (revFen) {
-    try {
-      const revGame = new Chess(revFen);
-      buildCoords('revBoard', 'revRanks', 'revFiles');
-      renderBoard('revBoard', revGame, null, null, null, [], false);
-    } catch (err) {
-      console.warn('[Totarikus] revBoard render failed:', err);
-    }
-  }
+  // 5. Build notation
+  _buildNotation(E);
 
-  // ── 7. Main line move chips (below the board) ───────────────
-  const mainLineEl = document.getElementById('revMainLine');
-  if (mainLineEl) {
-    mainLineEl.innerHTML = '';
-    (E.mainLine || []).forEach(mv => {
-      const chip = document.createElement('div');
-      chip.className = 'rev-move' + (mv.isUser ? ' main' : ' rival-mv');
-      chip.textContent = mv.label || mv.san;
-      mainLineEl.appendChild(chip);
-    });
-  }
+  // 6. Initial ply: wrong move → criticalFen (decision point); correct → final
+  analysisPly = S.deviated ? 0 : analysisFens.length - 1;
 
-  // ── 8. Full lesson text (right panel) ──────────────────────
-  const lessonFullEl = document.getElementById('revLessonFull');
-  if (lessonFullEl) lessonFullEl.innerHTML = E.lessonFull || E.explanationShort || '—';
+  // 7. Board coords (built once)
+  buildCoords('revBoard', 'revRanks', 'revFiles');
 
-  // ── 9. Plausible errors (right panel) ──────────────────────
-  const errorsEl = document.getElementById('revErrors');
-  if (errorsEl) errorsEl.innerHTML = E.errors || '—';
+  // 8. Render initial board + sync nav UI
+  _renderAnalysisBoard();
+  _updateNavLabel();
+  _updateNotationActive();
 }
 
 document.getElementById('btnFullRevPanel').addEventListener('click', () => show('revelation'));
 document.getElementById('btnHomeFromPanel').addEventListener('click', initHome);
 document.getElementById('btnReturn').addEventListener('click', initHome);
+
+// Analysis viewer navigation buttons
+document.getElementById('revNavStart').addEventListener('click', () => analysisGo(0));
+document.getElementById('revNavPrev' ).addEventListener('click', () => analysisGo(analysisPly - 1));
+document.getElementById('revNavNext' ).addEventListener('click', () => analysisGo(analysisPly + 1));
+document.getElementById('revNavEnd'  ).addEventListener('click', () => analysisGo(analysisFens.length - 1));
+
+// Keyboard navigation (ArrowLeft / ArrowRight) when revelation screen is active
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('revelation').classList.contains('active')) return;
+  if (e.key === 'ArrowLeft')  { e.preventDefault(); analysisGo(analysisPly - 1); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); analysisGo(analysisPly + 1); }
+});
 
 /* ============================================================
    BOOT

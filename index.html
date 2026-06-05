@@ -113,39 +113,43 @@
   <div class="r-layout">
     <header class="r-header">
       <div class="r-header-brand">Totarikus</div>
-      <div class="r-header-title" id="revHeader">Campaña I · Revelación</div>
-      <div class="r-header-title">Pasaje completado</div>
+      <div class="r-header-title" id="revHeader">Campaña I · Análisis</div>
+      <div class="r-header-title">Línea principal</div>
     </header>
     <div class="r-body">
-      <div class="r-left">
-        <div class="rev-label">Concepto</div>
+
+      <!-- ── BOARD COLUMN ── -->
+      <div class="r-board-col">
+        <div class="rev-board-unit">
+          <div class="board-outer">
+            <div class="board-ranks" id="revRanks"></div>
+            <div class="board-border" id="revBoardBorder">
+              <div id="revBoard"></div>
+            </div>
+          </div>
+          <div class="board-files" id="revFiles"></div>
+          <div class="rev-nav">
+            <button class="rev-nav-btn" id="revNavStart">⏮</button>
+            <button class="rev-nav-btn" id="revNavPrev">‹</button>
+            <span class="rev-nav-label" id="revNavLabel">—</span>
+            <button class="rev-nav-btn" id="revNavNext">›</button>
+            <button class="rev-nav-btn" id="revNavEnd">⏭</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── NOTATION COLUMN ── -->
+      <div class="r-notation-col">
         <div class="rev-concept" id="revConcept">—</div>
         <div class="rev-lesson-tag" id="revLessonTag">—</div>
-        <div class="rev-explanation" id="revExplain">—</div>
-        <div class="rev-line-title">Tu línea</div>
-        <div class="rev-moves" id="revUserLine"></div>
         <div id="revDevBlock" style="display:none;">
           <div class="rev-deviation"><p id="revDevText">—</p></div>
         </div>
+        <div class="rev-notation" id="revNotation"></div>
+        <div class="rev-variations-hint">Variantes: próximamente</div>
         <button class="btn-return" id="btnReturn">← Volver a la colección</button>
       </div>
-      <div class="r-board-col">
-        <div class="board-outer">
-          <div class="board-ranks" id="revRanks" style="height:clamp(220px,28vw,360px);left:-15px;"></div>
-          <div class="board-border" id="revBoardBorder">
-            <div id="revBoard"></div>
-          </div>
-        </div>
-        <div class="board-files" id="revFiles" style="width:clamp(220px,28vw,360px);"></div>
-        <div class="rev-board-title">Línea principal</div>
-        <div class="rev-main-line" id="revMainLine"></div>
-      </div>
-      <div class="r-right">
-        <div class="rev-label">Lección</div>
-        <div class="rev-lesson-full" id="revLessonFull">—</div>
-        <div class="rev-errors-title">Errores plausibles</div>
-        <div class="rev-errors" id="revErrors">—</div>
-      </div>
+
     </div>
     <footer class="r-footer"><span>Totarikus · Anno MMXXVI</span></footer>
   </div>

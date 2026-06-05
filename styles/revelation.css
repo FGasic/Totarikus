@@ -1,66 +1,121 @@
-﻿/* revelation.css — full revelation screen, r-layout, r-body, rev-* */
+/* revelation.css — Lichess-style analysis viewer (board left, notation right) */
 /* ==================== REVELATION ==================== */
 #revelation{
   background:radial-gradient(ellipse 55% 35% at 50% 8%,rgba(140,90,22,.11) 0,transparent 55%),var(--black);}
-.r-layout{display:flex;flex-direction:column;height:100vh;}
+
+/* Layout shell — full viewport column */
+.r-layout{display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+
+/* Header */
 .r-header{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
-  padding:clamp(8px,1.2vh,14px) clamp(16px,2.2vw,32px);
+  padding:clamp(8px,1.2vh,14px) clamp(20px,2.5vw,40px);
   border-bottom:.5px solid var(--gold-ghost);}
 .r-header-brand{font-family:'Cinzel',serif;font-size:13px;letter-spacing:.34em;
   color:var(--gold-dim);text-transform:uppercase;}
 .r-header-title{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.42em;
   color:var(--ghost);text-transform:uppercase;}
+
+/* Body — 2-column flex row */
 .r-body{flex:1;min-height:0;
-  display:grid;grid-template-columns:1fr auto 1fr;
-  padding:clamp(16px,2.5vh,28px) clamp(16px,2.2vw,32px);
-  gap:0;align-items:start;overflow-y:auto;}
-.r-left{padding-right:24px;border-right:.5px solid var(--gold-ghost);}
-.rev-label{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.4em;
-  color:var(--gold-dim);text-transform:uppercase;margin-bottom:8px;}
-.rev-concept{font-family:'Cinzel',serif;font-size:18px;color:var(--cream);
-  line-height:1.3;margin-bottom:4px;}
+  display:flex;flex-direction:row;align-items:stretch;
+  padding:clamp(14px,2.2vh,26px) clamp(16px,2.5vw,36px);
+  gap:clamp(20px,3vw,44px);
+  overflow:hidden;}
+
+/* ── BOARD COLUMN ── */
+.r-board-col{flex-shrink:0;padding-left:20px;
+  display:flex;flex-direction:column;align-items:flex-start;
+  align-self:flex-start;}
+
+/* Unit that groups board + files + nav at the board's width */
+.rev-board-unit{width:clamp(240px,38vw,460px);display:flex;flex-direction:column;}
+.rev-board-unit .board-outer{width:100%;position:relative;}
+#revBoard{width:100%;}
+
+/* Navigation controls */
+.rev-nav{display:flex;align-items:center;justify-content:center;gap:6px;
+  margin-top:10px;width:100%;}
+.rev-nav-btn{
+  font-family:'Cinzel',serif;font-size:14px;line-height:1;
+  color:var(--gold-dim);background:transparent;
+  border:.5px solid var(--gold-ghost);
+  width:30px;height:28px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;padding:0;
+  transition:color .15s,background .15s,border-color .15s;}
+.rev-nav-btn:hover{color:var(--gold);border-color:var(--gold-dim);background:rgba(212,168,75,.07);}
+.rev-nav-btn:active{background:rgba(212,168,75,.14);}
+.rev-nav-label{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.08em;
+  color:var(--cream);min-width:80px;text-align:center;user-select:none;}
+
+/* ── NOTATION COLUMN ── */
+.r-notation-col{flex:1;min-width:0;min-height:0;
+  display:flex;flex-direction:column;
+  border-left:.5px solid var(--gold-ghost);
+  padding-left:clamp(16px,2.5vw,32px);
+  overflow:hidden;}
+
+/* Concept + lesson tag */
+.rev-concept{font-family:'Cinzel',serif;font-size:15px;color:var(--cream);
+  line-height:1.3;margin-bottom:4px;flex-shrink:0;}
 .rev-lesson-tag{font-family:'EB Garamond',serif;font-style:italic;font-size:12px;
-  color:var(--gold-dim);margin-bottom:18px;}
-.rev-explanation{font-family:'EB Garamond',serif;font-size:14px;line-height:1.8;color:var(--text);}
-.rev-explanation strong{color:var(--cream);font-style:italic;}
-.rev-line-title{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.35em;
-  color:var(--gold-dim);text-transform:uppercase;margin:20px 0 10px;}
-.rev-moves{display:flex;flex-wrap:wrap;gap:6px;}
-.rev-move{font-family:'Cinzel',serif;font-size:11px;padding:5px 10px;
-  border:.5px solid var(--gold-ghost);color:var(--cream-dim);
-  background:rgba(212,168,75,.04);}
-.rev-move.main{border-color:var(--gold);color:var(--gold);}
-.rev-move.rival-mv{border-color:#2a2a3a;color:#7080a0;}
-.rev-move.user-ok{border-color:rgba(100,180,80,.5);color:rgba(140,210,110,.9);}
-.rev-move.user-bad{border-color:rgba(180,60,40,.5);color:rgba(210,90,70,.9);}
-.rev-deviation{margin-top:14px;padding:12px 14px;
+  color:var(--gold-dim);margin-bottom:12px;flex-shrink:0;}
+
+/* Deviation summary */
+.rev-deviation{margin-bottom:12px;padding:9px 13px;
   border:.5px solid #3a1a0e;border-left:2px solid var(--seal);
-  background:rgba(100,20,12,.07);}
+  background:rgba(100,20,12,.07);flex-shrink:0;}
 .rev-deviation p{font-family:'EB Garamond',serif;font-style:italic;
-  font-size:13px;color:#d07060;line-height:1.55;}
+  font-size:14px;color:#d07060;line-height:1.5;margin:0;}
+.rev-deviation strong{font-style:normal;color:#e08878;}
+
+/* Scrollable notation list */
+.rev-notation{flex:1;min-height:0;overflow-y:auto;padding-right:4px;}
+.rev-notation::-webkit-scrollbar{width:3px;}
+.rev-notation::-webkit-scrollbar-track{background:transparent;}
+.rev-notation::-webkit-scrollbar-thumb{background:var(--gold-ghost);border-radius:2px;}
+
+/* Notation rows — one row per full move (white + black) */
+.rev-notation-row{display:flex;align-items:baseline;gap:0;padding:1px 0;}
+.rev-move-num{font-family:'EB Garamond',serif;font-size:14px;color:var(--ghost);
+  min-width:38px;flex-shrink:0;user-select:none;}
+
+/* Move tokens — inline clickable text, NOT rectangular buttons */
+.rev-move-token{font-family:'EB Garamond',serif;font-size:17px;color:var(--cream);
+  min-width:76px;padding:3px 8px;cursor:pointer;
+  border-radius:0;
+  transition:color .14s,background .14s;}
+.rev-move-token:hover{color:var(--gold);background:rgba(212,168,75,.07);}
+.rev-move-token.rival{color:var(--cream-dim);}
+.rev-move-token.rival:hover{color:var(--gold);}
+.rev-move-token.active{color:var(--gold);background:rgba(212,168,75,.13);}
+.rev-move-token.rival.active{color:var(--gold);background:rgba(212,168,75,.09);}
+
+/* Variations placeholder */
+.rev-variations-hint{font-family:'EB Garamond',serif;font-style:italic;
+  font-size:12px;color:var(--ghost);
+  padding:10px 4px;flex-shrink:0;
+  border-top:.5px solid var(--gold-ghost);margin-top:6px;}
+
+/* Return button */
 .btn-return{font-family:'Cinzel',serif;font-size:9px;font-weight:500;
   letter-spacing:.3em;text-transform:uppercase;color:var(--gold);
   background:transparent;border:.5px solid var(--gold-dim);
-  padding:10px 22px;cursor:pointer;transition:all .3s;margin-top:22px;display:block;}
+  padding:10px 22px;cursor:pointer;transition:all .3s;
+  margin-top:14px;display:block;flex-shrink:0;}
 .btn-return:hover{background:rgba(212,168,75,.08);}
-.r-board-col{display:flex;flex-direction:column;align-items:center;
-  padding:0 clamp(14px,2vw,28px);}
-.r-board-col > .board-outer{width:clamp(220px,28vw,360px);}
-#revBoard{width:100%;}
-.rev-board-title{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.3em;
-  color:var(--gold-dim);text-transform:uppercase;margin-top:14px;text-align:center;}
-.rev-main-line{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px;
-  max-width:clamp(220px,28vw,360px);}
-.r-right{padding-left:24px;border-left:.5px solid var(--gold-ghost);}
-.rev-lesson-full{font-family:'EB Garamond',serif;font-size:14px;line-height:1.8;color:var(--text);}
-.rev-lesson-full strong{color:var(--cream);}
-.rev-errors-title{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.35em;
-  color:var(--gold-dim);text-transform:uppercase;margin:20px 0 10px;}
-.rev-errors{font-family:'EB Garamond',serif;font-style:italic;font-size:13.5px;
-  line-height:1.75;color:var(--ghost);}
-.rev-errors strong{color:var(--text);font-style:normal;}
-.r-footer{flex-shrink:0;padding:10px 28px;border-top:.5px solid var(--gold-ghost);
+
+/* Footer */
+.r-footer{flex-shrink:0;padding:8px 28px;border-top:.5px solid var(--gold-ghost);
   display:flex;justify-content:center;}
 .r-footer span{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.45em;
   color:var(--ghost);text-transform:uppercase;}
 
+/* Responsive — stack board above notation on narrow viewports */
+@media(max-width:720px){
+  .r-body{flex-direction:column;overflow-y:auto;align-items:center;gap:20px;}
+  .r-board-col{align-self:center;}
+  .r-notation-col{border-left:none;border-top:.5px solid var(--gold-ghost);
+    padding-left:0;padding-top:16px;overflow:visible;width:100%;min-height:unset;}
+  .rev-notation{overflow:visible;max-height:none;}
+}
