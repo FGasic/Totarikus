@@ -148,12 +148,13 @@
     0 0 18px 4px rgba(200,140,40,.14);}
 .board-border.locked::after{content:"";position:absolute;inset:0;z-index:5;
   cursor:not-allowed;pointer-events:all;}
-#board{
+#board,#revBoard{
   display:grid;
   grid-template-columns:repeat(8,minmax(0,1fr));
   grid-template-rows:repeat(8,minmax(0,1fr));
   align-items:stretch;justify-items:stretch;
-  width:100%;aspect-ratio:1;}
+  aspect-ratio:1;}
+#board{width:100%;}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;
   cursor:default;user-select:none;overflow:hidden;
   min-width:0;min-height:0;}
