@@ -1,0 +1,9 @@
+{
+  "name": "totarikus",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build:exercises": "node scripts/build-exercises.js",
+    "validate": "node scripts/validate.js"
+  }
+}
