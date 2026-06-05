@@ -118,4 +118,6 @@
   .r-notation-col{border-left:none;border-top:.5px solid var(--gold-ghost);
     padding-left:0;padding-top:16px;overflow:visible;width:100%;min-height:unset;}
   .rev-notation{overflow:visible;max-height:none;}
+  .rev-nav-btn{height:44px;}
+  .rev-move-token{padding:13px 8px;}
 }

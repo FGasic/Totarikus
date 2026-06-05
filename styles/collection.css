@@ -139,3 +139,8 @@
 /* Shield open — candle glow may extend beyond card bounds */
 .shield.open{overflow:visible;}
 
+/* B1 — make collection scrollable on mobile so all 8 campaigns are reachable */
+@media(max-width:860px){
+  #home.screen{overflow-y:auto;justify-content:flex-start;}
+}
+

@@ -5,7 +5,7 @@
 @media(max-width:860px){
   .s-body{grid-template-columns:1fr;}
   .s-left,.s-right{display:none;}
-  .h-grid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);}
+  .h-grid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,auto);flex:0 0 auto;}
   .r-body{grid-template-columns:1fr;}
   .r-left,.r-right{display:none;}
   .r-board-col{padding:0;}}

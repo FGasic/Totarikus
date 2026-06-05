@@ -130,6 +130,7 @@
     border-top:.5px solid var(--gold-ghost);
     transform:translateY(100%);
     padding:clamp(12px,2vh,18px) 14px 20px;
+    padding-bottom:max(20px,env(safe-area-inset-bottom));
   }
   .sp-left.open{transform:translateY(0);}
 }
