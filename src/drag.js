@@ -1,4 +1,4 @@
-﻿/* drag.js — Drag & drop controller. Handles mousedown/mousemove/mouseup on #board.
+﻿/* drag.js — Drag & drop controller. Handles pointerdown/pointermove/pointerup on #board.
    Depends on: getPieceAt, PIECE_CDN, getLegalDestinations, doMove (session.js), S, EXERCISE. */
 
 /* ============================================================
@@ -37,7 +37,7 @@ function createGhost(e, sq) {
   drag.ghost = ghost;
 }
 
-document.getElementById('board').addEventListener('mousedown', e => {
+document.getElementById('board').addEventListener('pointerdown', e => {
   if (S.phase !== 'thinking' && S.phase !== 'lineplay') return;
   if (e.button !== 0) return;
   const sqEl = e.target.closest('[data-sq]');
@@ -53,7 +53,7 @@ document.getElementById('board').addEventListener('mousedown', e => {
   drag.sy = e.clientY;
 });
 
-document.addEventListener('mousemove', e => {
+document.addEventListener('pointermove', e => {
   if (!drag.pending) return;
   const dist = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy);
   if (!drag.isDragging && dist > DRAG_THRESHOLD) {
@@ -71,7 +71,7 @@ document.addEventListener('mousemove', e => {
   }
 });
 
-document.addEventListener('mouseup', e => {
+document.addEventListener('pointerup', e => {
   if (!drag.pending) return;
   if (drag.isDragging) {
     if (drag.ghost) { drag.ghost.remove(); drag.ghost = null; }
@@ -88,4 +88,13 @@ document.addEventListener('mouseup', e => {
   drag.pending    = false;
   drag.isDragging = false;
   drag.fromSq     = null;
+});
+
+document.addEventListener('pointercancel', e => {
+  if (!drag.pending) return;
+  if (drag.ghost) { drag.ghost.remove(); drag.ghost = null; }
+  const srcImg = drag.fromSq ? document.querySelector('[data-sq="' + drag.fromSq + '"] img') : null;
+  if (srcImg) srcImg.style.opacity = '';
+  S.selected = null; S.legal = []; refresh();
+  drag.pending = false; drag.isDragging = false; drag.fromSq = null;
 });

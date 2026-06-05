@@ -14,3 +14,12 @@ node_modules/
 # Python cache
 __pycache__/
 *.pyc
+
+# Claude Code session data
+.claude/
+
+# Raw PGN source files (content lives in exercises.generated.js)
+PGNs/
+
+# Vercel deployment config (contains project ID — not for public repo)
+.vercel/
