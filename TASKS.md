@@ -6,8 +6,11 @@
 - [x] Resolver `.git/index.lock` y ruido CRLF/LF — completada (`f322c935616e868e89ffda7715b53f7dce4260f5`). Ver DECISIONS.md.
 - [x] Crear documentación operativa de coordinación (AGENTS.md, AGENT_STATE.md, DECISIONS.md, TASKS.md, VALIDATION.md) — completada. Ver DECISIONS.md.
 
+## Documentación de planificación
+- [ ] Redactar plan técnico detallado de cuentas/progreso/desbloqueo en `docs/AUTH_PROGRESS_PLAN.md` (20 secciones: arquitectura, modelo de datos, SQL de tablas y RLS, fases, riesgos, checklist, decisiones abiertas, datos que debe aportar Franco) — **pendiente de revisión de Franco**. No es trabajo en curso ni implementación: es documentación de diseño que desarrolla en detalle el plan ya aprobado en DECISIONS.md, e identifica decisiones de implementación más finas (sección 19 del documento) que aún requieren confirmación de Franco antes de tocar código.
+
 ## Feature: cuentas de usuario + progreso persistente
-Plan aprobado por Franco (ver DECISIONS.md). Fases:
+Plan aprobado por Franco (ver DECISIONS.md). Detalle técnico ampliado en `docs/AUTH_PROGRESS_PLAN.md`. Fases:
 
 - [ ] **Fase 0 — Setup sin UI**: Franco crea proyecto Supabase y comparte `SUPABASE_URL`/`SUPABASE_ANON_KEY`; agente agrega cliente/config de Supabase y dependencia `@supabase/supabase-js` si corresponde; sin tocar pantallas existentes. — **bloqueada**: esperando que Franco cree el proyecto.
 - [ ] **Fase 1 — Esquema de base de datos**: SQL de tablas `profiles`/`exercise_events`, trigger de perfil, políticas RLS — directo en el dashboard de Supabase, sin tocar el repo.
