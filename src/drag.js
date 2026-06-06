@@ -7,7 +7,7 @@
    Uses distance threshold to distinguish drag from click.
    ============================================================ */
 const DRAG_THRESHOLD = 7;
-const drag = { pending: false, isDragging: false, fromSq: null, ghost: null, sx: 0, sy: 0, justDragged: false };
+const drag = { pending: false, isDragging: false, fromSq: null, ghost: null, sx: 0, sy: 0, justDragged: false, premoveFrom: null };
 
 function getSquareAtPoint(x, y) {
   const board = document.getElementById('board');
@@ -38,11 +38,18 @@ function createGhost(e, sq) {
 }
 
 document.getElementById('board').addEventListener('pointerdown', e => {
-  if (S.phase !== 'thinking' && S.phase !== 'lineplay') return;
   if (e.button !== 0) return;
   const sqEl = e.target.closest('[data-sq]');
   if (!sqEl) return;
   const side  = EXERCISE ? EXERCISE.sideToMove : 'w';
+  // Premove drag-capture while the opponent reply is in flight — record the source
+  // only; no ghost and no legal-destination highlighting (the position isn't final yet).
+  if (S.phase === 'rival' && S.premoveArmed) {
+    const p = getPieceAt(sqEl.dataset.sq);
+    if (p && p.color === side) drag.premoveFrom = sqEl.dataset.sq;
+    return;
+  }
+  if (S.phase !== 'thinking' && S.phase !== 'lineplay') return;
   const piece = getPieceAt(sqEl.dataset.sq);
   if (!piece || piece.color !== side || currentTurn() !== side) return;
   drag.pending     = true;
@@ -72,6 +79,16 @@ document.addEventListener('pointermove', e => {
 });
 
 document.addEventListener('pointerup', e => {
+  // Finalize a premove drag-capture (source recorded on pointerdown during the reply)
+  if (drag.premoveFrom) {
+    const from = drag.premoveFrom;
+    drag.premoveFrom = null;
+    if (S.phase === 'rival' && S.premoveArmed) {
+      const toSq = getSquareAtPoint(e.clientX, e.clientY);
+      if (toSq && toSq !== from) { setPremove(from, toSq); drag.justDragged = true; }
+    }
+    return;
+  }
   if (!drag.pending) return;
   if (drag.isDragging) {
     if (drag.ghost) { drag.ghost.remove(); drag.ghost = null; }
@@ -91,6 +108,7 @@ document.addEventListener('pointerup', e => {
 });
 
 document.addEventListener('pointercancel', e => {
+  drag.premoveFrom = null;
   if (!drag.pending) return;
   if (drag.ghost) { drag.ghost.remove(); drag.ghost = null; }
   const srcImg = drag.fromSq ? document.querySelector('[data-sq="' + drag.fromSq + '"] img') : null;

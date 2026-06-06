@@ -20,8 +20,17 @@ const S = {
   countTimer: null,     // Phase A: setTimeout handle
   thinkTimer: null,     // Phase C: setInterval handle
   thinkTime: 0,         // Phase C: seconds elapsed
+  // premove-lite — one buffered user move captured while the opponent reply is in flight
+  premove: null,        // { from, to } (to may be null while only the source is chosen)
+  premoveArmed: false,  // true only while a user move is expected after the current reply
   campaignDone: [false,false,false,false,false,false,false,false],
 };
+
+/* ============================================================
+   TIMING — interaction tuning (calculation-tool feel)
+   ============================================================ */
+const COUNTDOWN_SECONDS = 3;   // visible pre-opponent countdown; overrides per-exercise presentationSeconds
+const RIVAL_LEAD_MS     = 300; // brief beat after a correct user move before the opponent reply animates
 
 /* ============================================================
    SCREEN MANAGER
@@ -82,6 +91,7 @@ function startOpening() {
   S.hlFrom   = null;  S.hlTo      = null;
   S.preErrorFen = null; S.preErrorHlFrom = null; S.preErrorHlTo = null;
   S.deviationLineIdx = 0; S.deviationExpected = null;
+  S.premove = null; S.premoveArmed = false;
   if (S.countTimer) { clearTimeout(S.countTimer);  S.countTimer = null; }
   if (S.thinkTimer) { clearInterval(S.thinkTimer); S.thinkTimer = null; }
   document.getElementById('sCampNum').textContent = 'I';
@@ -118,13 +128,13 @@ function startOpening() {
     if (oaParch) { oaParch.style.animation = 'none';
                    oaParch.style.clipPath  = 'inset(49% 0 49% 0)';
                    oaParch.style.opacity   = '1'; }
-    runCountdown(E.presentationSeconds, showOpponentMove);
+    runCountdown(COUNTDOWN_SECONDS, showOpponentMove);
   }, 2150);
 }
 
 /* ============================================================
    SESSION — 3-phase temporal flow
-   Phase A (presenting): initialFen + countdown 5→1, board locked
+   Phase A (presenting): initialFen + countdown 3→1, board locked
    Phase B (moving):     animate opponent move, still locked
    Phase C (thinking):   board unlocked, ascending timer starts
    ============================================================ */
@@ -149,6 +159,7 @@ function startSession() {
   S.hlFrom    = null; S.hlTo = null;
   S.preErrorFen = null; S.preErrorHlFrom = null; S.preErrorHlTo = null;
   S.deviationLineIdx = 0; S.deviationExpected = null;
+  S.premove = null; S.premoveArmed = false;
   if (S.countTimer) { clearTimeout(S.countTimer); S.countTimer = null; }
   if (S.thinkTimer) { clearInterval(S.thinkTimer); S.thinkTimer = null; }
 
@@ -162,7 +173,7 @@ function startSession() {
   document.getElementById('boardBorder').classList.add('locked');
   document.getElementById('boardBorder').classList.remove('active');
 
-  runCountdown(E.presentationSeconds, showOpponentMove);
+  runCountdown(COUNTDOWN_SECONDS, showOpponentMove);
 }
 
 function runCountdown(from, onDone) {
@@ -240,9 +251,11 @@ function startThinkTimer() {
    ============================================================ */
 document.getElementById('board').addEventListener('click', e => {
   if (drag.justDragged) { drag.justDragged = false; return; }
-  if (S.phase !== 'thinking' && S.phase !== 'lineplay') return;
   const sqEl = e.target.closest('[data-sq]');
   if (!sqEl) return;
+  // While the opponent reply is in flight, capture a buffered premove instead of a live move
+  if (S.phase === 'rival' && S.premoveArmed) { handlePremoveClick(sqEl.dataset.sq); return; }
+  if (S.phase !== 'thinking' && S.phase !== 'lineplay') return;
   handleClick(sqEl.dataset.sq);
 });
 
@@ -305,10 +318,14 @@ function doMove(from, to) {
 
   if (isCorrect) {
     S.lineIdx++;
-    S.phase = 'rival'; // block clicks during opponent animation
-    S.lineIdx < EXERCISE.mainLine.length
-      ? setTimeout(() => playRival(S.lineIdx), 900)
-      : setTimeout(goReveal, 800);
+    S.phase = 'rival'; // block live moves during opponent reply (premove still captured)
+    if (S.lineIdx < EXERCISE.mainLine.length) {
+      S.premoveArmed = true;  // a user move follows the opponent reply → allow buffering
+      setTimeout(() => playRival(S.lineIdx), RIVAL_LEAD_MS);
+    } else {
+      S.premoveArmed = false;
+      setTimeout(goReveal, 800);
+    }
   } else {
     S.deviated         = true;
     S.preErrorFen      = preMoveF;
@@ -325,13 +342,18 @@ function playRival(idx) {
   const mv = EXERCISE.mainLine[idx];
   if (!mv || mv.isUser) { continueLineOrReveal(); return; }
   S.phase = 'rival';
-  const result = executeMove(mv.from, mv.to);
-  if (!result) { console.warn('Rival move failed:', mv); goReveal(); return; }
-  S.hlFrom = mv.from; S.hlTo = mv.to; S.lineIdx++;
-  S.movesPlayed.push({ from: mv.from, to: mv.to, san: mv.san, correct: true, isUser: false });
-  syncBoard('board', chessGame);
-  updateSquareStates('board', S.hlFrom, S.hlTo, null, []);
-  setTimeout(continueLineOrReveal, 900);
+  // Highlight the from-square, then slide the piece (consistent with the first opponent move)
+  updateSquareStates('board', mv.from, null, null, []);
+  animatePieceMove('board', mv.from, mv.to, () => {
+    // Animation finished — advance chess.js state to match what the DOM now shows
+    const result = executeMove(mv.from, mv.to);
+    if (!result) { console.warn('Rival move failed:', mv); goReveal(); return; }
+    S.hlFrom = mv.from; S.hlTo = mv.to; S.lineIdx++;
+    S.movesPlayed.push({ from: mv.from, to: mv.to, san: mv.san, correct: true, isUser: false });
+    syncBoard('board', chessGame);                  // reconcile special moves (castle / en passant)
+    updateSquareStates('board', S.hlFrom, S.hlTo, null, []);
+    continueLineOrReveal();                          // unlock immediately — no artificial delay
+  });
 }
 
 function continueLineOrReveal() {
@@ -341,10 +363,67 @@ function continueLineOrReveal() {
     S.phase = 'lineplay';
     document.getElementById('boardBorder').classList.remove('locked');
     document.getElementById('boardBorder').classList.add('active');
+    S.premoveArmed = false;   // it is the user's turn now
+    flushPremove();           // execute a buffered move if it is valid in this position
     return;
   }
   // Another consecutive opponent move (unusual but safe)
   setTimeout(() => playRival(S.lineIdx), 200);
+}
+
+/* ============================================================
+   PREMOVE-LITE — one buffered user move during the opponent reply
+   Capture is best-effort (squares only); legality is validated at flush
+   against the real post-reply board. Never mutates board state while
+   the reply is animating.
+   ============================================================ */
+function showPremove() {
+  document.querySelectorAll('#board .premove-from, #board .premove-to')
+    .forEach(el => el.classList.remove('premove-from', 'premove-to'));
+  if (!S.premove) return;
+  if (S.premove.from) {
+    const f = document.querySelector('#board [data-sq="' + S.premove.from + '"]');
+    if (f) f.classList.add('premove-from');
+  }
+  if (S.premove.to) {
+    const t = document.querySelector('#board [data-sq="' + S.premove.to + '"]');
+    if (t) t.classList.add('premove-to');
+  }
+}
+
+function clearPremove() {
+  S.premove = null;
+  document.querySelectorAll('#board .premove-from, #board .premove-to')
+    .forEach(el => el.classList.remove('premove-from', 'premove-to'));
+}
+
+function setPremove(from, to) { S.premove = { from, to }; showPremove(); }
+
+// Click/tap capture while the opponent reply is in flight (phase 'rival', armed).
+function handlePremoveClick(sq) {
+  const side  = EXERCISE ? EXERCISE.sideToMove : 'w';
+  const piece = getPieceAt(sq);
+  // Tapping an own piece selects / re-selects the source (keep only the latest)
+  if (piece && piece.color === side) { setPremove(sq, null); return; }
+  // With a source pending, the next tap on another square sets the destination
+  if (S.premove && S.premove.from && !S.premove.to && sq !== S.premove.from) {
+    setPremove(S.premove.from, sq);
+    return;
+  }
+  // Nothing meaningful to buffer
+  clearPremove();
+}
+
+// Validate the buffered move against the actual current board and run it.
+function flushPremove() {
+  const pm = S.premove;
+  clearPremove();                                   // clear first so nothing lingers
+  if (!pm || !pm.from || !pm.to) return;
+  const side  = EXERCISE ? EXERCISE.sideToMove : 'w';
+  const piece = getPieceAt(pm.from);
+  if (!piece || piece.color !== side || currentTurn() !== side) return;   // illegal → discard
+  if (!getLegalDestinations(pm.from).includes(pm.to)) return;             // illegal → discard
+  doMove(pm.from, pm.to);   // legal → normal path (handles correct + 'Otra línea' deviation)
 }
 
 /* ============================================================
@@ -354,6 +433,8 @@ function continueLineOrReveal() {
 // Button 1 — restore the board to the pre-error position and let user retry
 function doRetry() {
   if (!S.preErrorFen) return;
+
+  S.premoveArmed = false; clearPremove();
 
   // Close side panels
   ['sPanelLeft','sPanelRight'].forEach(id => {
@@ -388,6 +469,8 @@ function doRetry() {
 // Button 2 — restore board to pre-error position, then auto-play the correct continuation
 function doShowContinuation() {
   if (!S.preErrorFen) return;
+
+  S.premoveArmed = false; clearPremove();
 
   // Close side panels
   ['sPanelLeft','sPanelRight'].forEach(id => {
@@ -448,6 +531,7 @@ function logMove(_m)    {}
 function goReveal() {
   if (S.thinkTimer) { clearInterval(S.thinkTimer); S.thinkTimer = null; }
   if (S.countTimer) { clearTimeout(S.countTimer);  S.countTimer = null; }
+  S.premoveArmed = false; clearPremove();
   S.campaignDone[0] = true;
 
   const E          = EXERCISE;
