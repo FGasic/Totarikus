@@ -10,6 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cinzel+Decorative:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
 
+  <!-- Preload campaign intro image so parchment never shows blank -->
+  <link rel="preload" as="image" href="img/historic_chess.webp">
+
   <!-- Styles (order matters: base first, then layers) -->
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/collection.css">
@@ -59,7 +62,9 @@
   <div class="oa-bg"></div>
   <div class="oa-parchment" id="oaParchment">
     <div class="oap-top"></div>
-    <div class="oap-body"></div>
+    <div class="oap-body">
+      <img class="oap-manuscript" src="img/historic_chess.webp" alt="" aria-hidden="true">
+    </div>
     <div class="oap-bottom"></div>
   </div>
 </section>

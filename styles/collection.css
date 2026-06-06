@@ -48,7 +48,7 @@
   40% {transform:scale(1.04) translateY(-2px);opacity:1;}
   100%{transform:scale(4.8) translateY(0);opacity:0;}}
 @keyframes bgFade{
-  0%{opacity:1;}60%{opacity:.9;}100%{opacity:0;}}
+  0%{opacity:1;}90%{opacity:.95;}100%{opacity:0;}}
 
 /* ==================== CANDLE ==================== */
 @keyframes cGlow{0%,100%{opacity:.38;}42%{opacity:.68;}78%{opacity:.52;}}
@@ -78,9 +78,9 @@
 
 /* ==================== PARCHMENT UNFURL ==================== */
 @keyframes parchUnfurl{
-  0%{clip-path:inset(49% 0 49% 0);opacity:1;}
-  44%{clip-path:inset(0% 0 0% 0);opacity:1;}
-  73%{clip-path:inset(0% 0 0% 0);opacity:.9;}
+  0%  {clip-path:inset(49% 0 49% 0);opacity:1;}
+  16% {clip-path:inset(0% 0 0% 0);opacity:1;}
+  91% {clip-path:inset(0% 0 0% 0);opacity:1;}
   100%{clip-path:inset(0% 0 0% 0);opacity:0;}}
 .oa-parchment{position:absolute;inset:0;display:flex;flex-direction:column;
   pointer-events:none;clip-path:inset(49% 0 49% 0);}
@@ -102,7 +102,7 @@
     radial-gradient(ellipse at 50% 45%,rgba(220,165,60,.28) 0%,transparent 58%),
     linear-gradient(0deg,#100602 0%,#2e1406 12%,#5a2e10 28%,#8a4c1c 44%,#b0681e 58%,#cc8228 72%,#d08a2c 85%,#bc7020 95%,#a05c18 100%);}
 .oap-body{
-  flex:1;
+  flex:1;position:relative;overflow:hidden;
   background:
     /* Fine horizontal grain — linen fiber direction */
     repeating-linear-gradient(0deg,
@@ -134,6 +134,15 @@
       #d89c42 22%,#e8ae4c 30%,#f0bc56 40%,#eebc54 51%,
       #e4b048 62%,#d49c3e 72%,#bc8432 82%,#a07028 90%,
       #846018 96%,#6a4c12 100%);}
+
+/* Manuscript image inside the parchment body — blend:multiply tints it amber */
+.oap-manuscript{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center;
+  opacity:.86;mix-blend-mode:multiply;
+  filter:sepia(22%) brightness(.88) contrast(1.05);
+  pointer-events:none;display:block;}
+
 .shield.open{overflow:visible;}
 
 /* Shield open — candle glow may extend beyond card bounds */

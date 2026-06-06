@@ -119,8 +119,8 @@ function startOpening() {
                  oaParch.style.clipPath  = 'inset(49% 0 49% 0)';
                  oaParch.style.opacity   = '1'; }
   void openingEl.getBoundingClientRect();
-  if (oaBg)    oaBg.style.animation    = 'bgFade 2.15s ease forwards';
-  if (oaParch) oaParch.style.animation = 'parchUnfurl 2.05s cubic-bezier(.2,.68,.2,1) forwards';
+  if (oaBg)    oaBg.style.animation    = 'bgFade 3.7s ease forwards';
+  if (oaParch) oaParch.style.animation = 'parchUnfurl 3.7s cubic-bezier(.2,.68,.2,1) forwards';
 
   S.countTimer = setTimeout(() => {
     openingEl.style.display = 'none';
@@ -128,13 +128,13 @@ function startOpening() {
     if (oaParch) { oaParch.style.animation = 'none';
                    oaParch.style.clipPath  = 'inset(49% 0 49% 0)';
                    oaParch.style.opacity   = '1'; }
-    runCountdown(COUNTDOWN_SECONDS, showOpponentMove);
-  }, 2150);
+    showOpponentMove();   // manuscript serves as presentation; skip countdown here
+  }, 3700);
 }
 
 /* ============================================================
    SESSION — 3-phase temporal flow
-   Phase A (presenting): initialFen + countdown 3→1, board locked
+   Phase A (presenting): initialFen shown, board locked (startOpening skips countdown)
    Phase B (moving):     animate opponent move, still locked
    Phase C (thinking):   board unlocked, ascending timer starts
    ============================================================ */
@@ -219,9 +219,9 @@ function showOpponentMove() {
       // Reveal board fully, then enter thinking phase
       if (veil) veil.className = 'board-veil clear';
       setTimeout(() => { if (veil) veil.style.display = 'none'; }, 650);
-      setTimeout(enterThinkingPhase, 900);
+      setTimeout(enterThinkingPhase, 550);
     });
-  }, 480);
+  }, 300);
 }
 
 function enterThinkingPhase() {
