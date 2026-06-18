@@ -139,3 +139,5 @@ No es necesario tocar ningún otro archivo para agregar o modificar una posició
 ---
 
 *Migrado desde Claude Chat a Claude Code — Junio 2026.*
+
+<!-- repo conectado a despliegue automático -->
